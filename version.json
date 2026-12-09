@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
-  "updated": "2026-12-08",
+  "version": "1.3.0",
+  "updated": "2026-12-09",
   "repo": "yingkangzhong18-code/jiajia-workbench",
   "branch": "main",
-  "notes": "新增 WORKSTATION 流体遮罩封面、柔和淡米黄主题、全链路工作流与一键在线热更新"
+  "notes": "应用 Apple Design Skill (macOS HIG + Liquid Glass 侧边栏与顶部工具栏、WCAG AA 对比度与键盘交互升级)"
 }

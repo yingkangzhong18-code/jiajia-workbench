@@ -8,51 +8,153 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Instrument+Serif&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --cream-bg: #faf6ee;
-      --cream-header: #fdfaf3;
-      --cream-card: #fffdf8;
-      --cream-soft: #f4eee1;
-      --cream-muted: #ece3d2;
-      --cream-border-light: #f0e8d9;
-      --cream-border: #e5dccb;
-      --cream-border-strong: #d5c9b3;
-      --warm-ink: #2f2820;
-      --warm-sub: #6e6253;
-      --warm-espresso: #43372b;
-      --warm-espresso-hover: #33291f;
-      --warm-accent: #9c6e32;
-      --warm-accent-hover: #845b26;
-      --warm-accent-soft: #f6ecda;
+      --cream-bg: #f6f1e7;
+      --cream-header: #fbf7ef;
+      --cream-card: #fffdf9;
+      --cream-soft: #f1eadc;
+      --cream-muted: #e9e0ce;
+      --cream-border-light: rgba(67, 55, 43, 0.06);
+      --cream-border: rgba(67, 55, 43, 0.095);
+      --cream-border-strong: rgba(67, 55, 43, 0.18);
+      --warm-ink: #1f1a14;
+      --warm-sub: #5e5346;
+      --warm-tertiary: #6c5f50;
+      --warm-espresso: #3b3025;
+      --warm-espresso-hover: #2c231b;
+      --warm-accent: #8f5f24;
+      --warm-accent-hover: #774e1c;
+      --warm-accent-soft: #f5ead6;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Inter", "Microsoft YaHei", sans-serif;
       background-color: var(--cream-bg);
       color: var(--warm-ink);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: var(--cream-soft); }
-    ::-webkit-scrollbar-thumb { background: var(--cream-border-strong); border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #bba98e; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(67, 55, 43, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(67, 55, 43, 0.36); }
 
-    .main-tab-active {
-      color: var(--warm-accent) !important;
-      border-bottom: 2px solid var(--warm-accent);
-      font-weight: 600;
-      background-color: var(--cream-soft);
+    /* Apple Regular Liquid Glass — strictly for functional chrome (sidebar, topbar, sheets, HUD) */
+    .apple-glass {
+      background: rgba(252, 248, 240, 0.78);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border-color: rgba(67, 55, 43, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
     }
+    .apple-sheet {
+      background: rgba(255, 253, 249, 0.92) !important;
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border-color: rgba(67, 55, 43, 0.14) !important;
+      box-shadow: 0 24px 60px rgba(31, 26, 20, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      border-radius: 20px !important;
+    }
+
+    /* macOS Sidebar & Collapsible Shell */
+    #app-sidebar {
+      width: 244px;
+      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .sidebar-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--warm-tertiary);
+      padding: 12px 10px 4px;
+    }
+    .sidebar-item {
+      width: 100%;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--warm-sub);
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .sidebar-item:hover {
+      background-color: rgba(67, 55, 43, 0.06);
+      color: var(--warm-ink);
+    }
+    .sidebar-item-active {
+      background-color: rgba(143, 95, 36, 0.13) !important;
+      color: #6d4414 !important;
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(143, 95, 36, 0.16);
+    }
+    .sidebar-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.82;
+    }
+    .sidebar-item-active .sidebar-icon {
+      opacity: 1;
+      color: var(--warm-accent);
+    }
+    @media (min-width: 1024px) {
+      body.sidebar-collapsed #app-sidebar {
+        width: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        border-right-width: 0 !important;
+        overflow: hidden !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    @media (max-width: 1023px) {
+      #app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 48;
+        transform: translateX(-100%);
+      }
+      body.sidebar-mobile-open #app-sidebar {
+        transform: translateX(0);
+      }
+      body.sidebar-mobile-open #sidebar-backdrop {
+        display: block;
+      }
+    }
+
     .sub-pill-active {
       background-color: var(--cream-card);
       color: var(--warm-ink);
       font-weight: 600;
-      box-shadow: 0 1px 2px 0 rgba(67, 55, 43, 0.08);
+      box-shadow: 0 1px 3px rgba(31, 26, 20, 0.09);
     }
 
-    /* 柔和米黄色全局视觉映射（屏幕模式生效，不影响打印与导出） */
+    /* Tabular numbers, tactile press feedback & crisp keyboard focus */
+    .font-mono, table, [id$="-metric"], [id^="dq-kpi-"], [id^="ld-stat-"], [id^="acq-k-"] {
+      font-variant-numeric: tabular-nums;
+    }
+    button:not(:disabled):active {
+      transform: scale(0.985);
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--warm-accent);
+      outline-offset: 2px;
+    }
+
+    /* 柔和米黄色 Apple HIG 全局视觉映射（仅屏幕模式生效，打印保留纯白） */
     @media screen {
-      header, footer { background-color: var(--cream-header) !important; }
-      header nav { background-color: var(--cream-header) !important; }
-      .bg-white { background-color: var(--cream-card) !important; }
+      header#app-topbar, footer { background-color: rgba(252, 248, 240, 0.78) !important; }
+      .bg-white {
+        background-color: var(--cream-card) !important;
+        box-shadow: 0 1px 2px rgba(47, 40, 32, 0.03), 0 6px 20px rgba(47, 40, 32, 0.035);
+      }
       .bg-slate-50, .bg-slate-50\/70 { background-color: var(--cream-soft) !important; }
       .bg-slate-100 { background-color: var(--cream-muted) !important; }
       .border-slate-100 { border-color: var(--cream-border-light) !important; }
@@ -61,21 +163,22 @@
       .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--cream-border-light) !important; }
       .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--cream-border) !important; }
       .text-slate-900 { color: var(--warm-ink) !important; }
-      .text-slate-800 { color: #3d342a !important; }
-      .text-slate-700 { color: #524639 !important; }
+      .text-slate-800 { color: #2e261e !important; }
+      .text-slate-700 { color: #43382d !important; }
       .text-slate-600 { color: var(--warm-sub) !important; }
-      .text-slate-500 { color: #847665 !important; }
+      .text-slate-500 { color: var(--warm-tertiary) !important; }
+      .text-slate-400 { color: #756859 !important; }
       .bg-slate-900 { background-color: var(--warm-espresso) !important; }
       .hover\:bg-slate-800:hover { background-color: var(--warm-espresso-hover) !important; }
-      .bg-slate-800 { background-color: #524436 !important; }
+      .bg-slate-800 { background-color: #4f4234 !important; }
       .bg-blue-600 { background-color: var(--warm-accent) !important; }
       .hover\:bg-blue-700:hover { background-color: var(--warm-accent-hover) !important; }
       .bg-blue-50 { background-color: var(--warm-accent-soft) !important; }
-      .border-blue-100, .border-blue-200 { border-color: #e6d3b3 !important; }
-      .border-blue-300 { border-color: #d7bc92 !important; }
+      .border-blue-100, .border-blue-200 { border-color: #e4d0ae !important; }
+      .border-blue-300 { border-color: #d3b689 !important; }
       .text-blue-600, .text-blue-700 { color: var(--warm-accent) !important; }
-      .text-blue-800, .text-blue-900 { color: #6e4b1f !important; }
-      .bg-blue-900 { background-color: #6b4e29 !important; }
+      .text-blue-800, .text-blue-900 { color: #5c3d16 !important; }
+      .bg-blue-900 { background-color: #654824 !important; }
       .hover\:bg-slate-50:hover { background-color: var(--cream-soft) !important; }
       .hover\:bg-blue-50:hover { background-color: var(--warm-accent-soft) !important; }
       input:not([type="checkbox"]), select, textarea {
@@ -85,19 +188,27 @@
       input:not([type="checkbox"]):focus, select:focus, textarea:focus {
         outline: none;
         border-color: var(--warm-accent) !important;
-        box-shadow: 0 0 0 3px rgba(156, 110, 50, 0.14) !important;
+        box-shadow: 0 0 0 3px rgba(143, 95, 36, 0.16) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .apple-glass, .apple-sheet, header#app-topbar, footer {
+        background: #fdfaf3 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
     }
 
     body.ws-locked {
       overflow: hidden !important;
-    }
-    header nav {
-      scrollbar-width: none;
-    }
-    header nav::-webkit-scrollbar {
-      height: 0;
-      display: none;
     }
 
     /* Editorial Serif + Liquid Blob (#FF4301) + Fluid Mask Cover */
@@ -146,7 +257,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; }
-      #ws-splash, header, nav, footer, .no-print, #toast-container, #ai-modal, #acq-draft-modal, #acq-settings-modal, #upd-modal { display: none !important; }
+      #ws-splash, #app-sidebar, #app-topbar, #sidebar-backdrop, header, nav, footer, .no-print, #toast-container, #ai-modal, #acq-draft-modal, #acq-settings-modal, #upd-modal { display: none !important; }
       main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
       .tab-section { display: none !important; }
       #tab-pi { display: block !important; }
@@ -215,17 +326,17 @@
     </div>
   </div>
 
-  <!-- 全局 Toast 轻提示 -->
+  <!-- 全局 Toast 轻提示 (Liquid Glass HUD Capsule) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
-      <span id="toast-icon" class="text-emerald-400">✓</span>
+    <div class="apple-glass px-4 py-2.5 rounded-full shadow-lg border text-[#1f1a14] flex items-center gap-2 text-xs sm:text-sm font-medium">
+      <span id="toast-icon" class="text-emerald-700 font-bold">✓</span>
       <span id="toast-msg">操作成功</span>
     </div>
   </div>
 
   <!-- ⚙️ AI 引擎设置弹窗 -->
-  <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
+  <div id="ai-modal" onclick="if(event.target===this) toggleAiModal(false)" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -273,8 +384,8 @@
   </div>
 
   <!-- ✉️ 获客草稿弹窗 -->
-  <div id="acq-draft-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full p-6 space-y-3 max-h-[92vh] overflow-y-auto">
+  <div id="acq-draft-modal" onclick="if(event.target===this) acqCloseDraft()" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full p-6 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 id="acq-dm-title" class="text-base font-bold text-slate-900">草稿</h3>
@@ -306,8 +417,8 @@
   </div>
 
   <!-- ⚙️ 获客引擎设置弹窗 -->
-  <div id="acq-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-5 max-h-[88vh] flex flex-col">
+  <div id="acq-settings-modal" onclick="if(event.target===this) acqToggleSettings(false)" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-5 max-h-[88vh] flex flex-col">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 shrink-0">
         <div>
           <h3 class="text-base font-bold text-slate-900">⚙️ 自动获客引擎设置</h3>
@@ -365,8 +476,8 @@
 
 
   <!-- 🔄 在线热更新弹窗 -->
-  <div id="upd-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
+  <div id="upd-modal" onclick="if(event.target===this) updCloseModal()" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -406,49 +517,121 @@
   </div>
 
 
-  <!-- 顶部导航栏 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div onclick="wsShowSplash()" title="点击返回 WORKSTATION 封面页" class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm tracking-wide shadow-sm shrink-0 cursor-pointer hover:opacity-90 transition-opacity">
-          AJ
+  <!-- Apple macOS 侧边栏 + 悬浮液态玻璃顶栏工作台主框架 -->
+  <div id="app-shell" class="min-h-screen flex">
+    <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 z-40 hidden bg-slate-900/25 backdrop-blur-xs lg:hidden"></div>
+
+    <!-- 左侧 macOS 风格半透明侧边栏 (Functional Layer: Apple Liquid Glass) -->
+    <aside id="app-sidebar" class="apple-glass border-r shrink-0 flex flex-col justify-between sticky top-0 h-screen overflow-y-auto px-3 py-4 select-none">
+      <div>
+        <!-- 品牌头：点击 AJ 随时返回 WORKSTATION 封面 -->
+        <div class="flex items-center justify-between px-1.5 pb-3.5 border-b border-slate-200/80">
+          <div onclick="wsShowSplash()" title="点击返回 WORKSTATION 封面页" class="flex items-center gap-2.5 cursor-pointer group min-w-0">
+            <div class="w-8 h-8 rounded-[10px] bg-slate-900 text-[#faf6ee] flex items-center justify-center font-bold text-xs tracking-wide shadow-xs shrink-0 group-hover:opacity-90 transition-opacity">
+              AJ
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 tracking-tight truncate">ANJIA WORKSTATION</div>
+              <div class="text-[11px] text-slate-500 truncate">外贸全能工作台 Pro</div>
+            </div>
+          </div>
+          <button onclick="closeMobileSidebar()" class="lg:hidden text-slate-500 hover:text-slate-900 p-1 rounded-lg" aria-label="关闭侧边栏">✕</button>
         </div>
-        <div>
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">安加外贸全能工作台 Pro · ANJIA & CONQUER</h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">全链路工作流 · 自动获客 · 双版报价(客户+成本) · 装柜报价 · 3/7天预警 · 砍价出PI · 出货审单</p>
+
+        <!-- 4 大业务分组导航（保留全部 12 个原生 id="nav-*" 与 #acq-nav-badge） -->
+        <nav aria-label="主导航" class="mt-2 space-y-0.5">
+          <div class="sidebar-group-title">工作总览</div>
+          <button onclick="switchTab('workflow')" id="nav-workflow" class="sidebar-item sidebar-item-active">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="truncate">全链路工作流</span>
+          </button>
+
+          <div class="sidebar-group-title">获客与跟进</div>
+          <button onclick="switchTab('acq')" id="nav-acq" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/><path d="M3 12h18"/></svg>
+            <span class="truncate flex-1">自动获客中心</span>
+            <span id="acq-nav-badge" class="hidden px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold leading-none">0</span>
+          </button>
+          <button onclick="switchTab('leads')" id="nav-leads" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="truncate">线索初筛 &amp; 预警</span>
+          </button>
+          <button onclick="switchTab('email')" id="nav-email" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span class="truncate">开发信 &amp; 拆询盘</span>
+          </button>
+          <button onclick="switchTab('okki')" id="nav-okki" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+            <span class="truncate">OKKI 定级</span>
+          </button>
+
+          <div class="sidebar-group-title">核价与成单</div>
+          <button onclick="switchTab('dualquote')" id="nav-dualquote" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg>
+            <span class="truncate">双版报价表</span>
+          </button>
+          <button onclick="switchTab('calc')" id="nav-calc" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span class="truncate">装柜与毛利计算</span>
+          </button>
+          <button onclick="switchTab('negotiate')" id="nav-negotiate" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+            <span class="truncate">砍价谈判库</span>
+          </button>
+          <button onclick="switchTab('pi')" id="nav-pi" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span class="truncate">PI / 报价单</span>
+          </button>
+
+          <div class="sidebar-group-title">履约与工具</div>
+          <button onclick="switchTab('docs')" id="nav-docs" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="truncate">出货单据核对</span>
+          </button>
+          <button onclick="switchTab('report')" id="nav-report" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+            <span class="truncate">12 项外贸日报</span>
+          </button>
+          <button onclick="switchTab('catalog')" id="nav-catalog" class="sidebar-item">
+            <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span class="truncate">2026 产品速查</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-200/80 px-2 text-[11px] text-slate-500 flex items-center justify-between">
+        <span>⌘\ 折叠侧边栏</span>
+        <span>Esc 关弹窗</span>
+      </div>
+    </aside>
+
+    <!-- 右侧内容工作区 -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- 顶部 Liquid Glass 工具栏 -->
+      <header id="app-topbar" class="apple-glass border-b sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="toggleSidebar()" aria-label="切换侧边栏" title="折叠 / 展开侧边栏 (⌘\)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+            </button>
+            <div class="min-w-0 flex items-baseline gap-2.5">
+              <h1 id="tb-view-title" class="text-[15px] font-semibold text-slate-900 tracking-tight truncate">全链路工作流</h1>
+              <span id="tb-view-sub" class="hidden sm:inline text-xs text-slate-500 truncate">从找客到收款出货 6 步数据闭环</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="updOpenModal()" id="upd-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100" title="从 GitHub 检查并热更新最新工作台（不覆盖本地密钥与客户数据）">
+              <span id="upd-status-text">🔄 更新</span>
+            </button>
+            <button onclick="toggleAiModal(true)" id="ai-status-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+              <span id="ai-status-text">🟡 本地规则模式 (点此配置 AI)</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="updOpenModal()" id="upd-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100" title="从 GitHub 检查并热更新最新工作台（不覆盖本地密钥与客户数据）">
-          <span id="upd-status-text">🔄 更新</span>
-        </button>
-        <button onclick="toggleAiModal(true)" id="ai-status-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
-          <span id="ai-status-text">🟡 本地规则模式 (点此配置 AI)</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 12 大功能标签页导航 -->
-    <nav class="border-t border-slate-100 bg-white overflow-x-auto">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex whitespace-nowrap gap-0.5">
-        <button onclick="switchTab('workflow')" id="nav-workflow" class="main-tab-active px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">🔄 全链路工作流</button>
-        <button onclick="switchTab('dualquote')" id="nav-dualquote" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">📊 双版报价表</button>
-        <button onclick="switchTab('calc')" id="nav-calc" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">🧮 装柜报价</button>
-        <button onclick="switchTab('acq')" id="nav-acq" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center gap-1">🚀 自动获客中心 <span id="acq-nav-badge" class="hidden px-1.5 py-0.2 rounded-full bg-blue-600 text-white text-[10px] font-bold">0</span></button>
-        <button onclick="switchTab('leads')" id="nav-leads" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">🤖 线索初筛&amp;预警</button>
-        <button onclick="switchTab('email')" id="nav-email" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">✉️ 开发信&amp;拆询盘</button>
-        <button onclick="switchTab('negotiate')" id="nav-negotiate" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">🛡️ 砍价谈判库</button>
-        <button onclick="switchTab('okki')" id="nav-okki" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">🏷️ OKKI定级</button>
-        <button onclick="switchTab('pi')" id="nav-pi" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">🧾 PI/报价单</button>
-        <button onclick="switchTab('docs')" id="nav-docs" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">🔍 单据核对</button>
-        <button onclick="switchTab('report')" id="nav-report" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">📋 12项日报</button>
-        <button onclick="switchTab('catalog')" id="nav-catalog" class="px-2.5 py-2.5 text-xs text-slate-600 hover:text-slate-900 transition-colors">📚 2026产品速查</button>
-      </div>
-    </nav>
-  </header>
-
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- =================================================================== -->
     <!-- TAB 0: 🔄 全链路客户开发工作流总控台 (找客→触达→询盘→核价→PI→出货→日报) -->
@@ -1939,11 +2122,13 @@
       </div>
     </section>
 
-  </main>
+      </main>
 
-  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-    HEBEI CONQUER HARDWARE WIRE MESH CO.,LTD · ANJIA GROUP · 安加外贸全能工作台 Pro
-  </footer>
+      <footer class="border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        HEBEI CONQUER HARDWARE WIRE MESH CO.,LTD · ANJIA GROUP · 安加外贸全能工作台 Pro
+      </footer>
+    </div>
+  </div>
 
   <script>
     const memStore = {};
@@ -2022,7 +2207,7 @@
       const icon = document.getElementById('toast-icon');
       const text = document.getElementById('toast-msg');
       icon.textContent = isError ? '⚠️' : '✓';
-      icon.className = isError ? 'text-amber-400' : 'text-emerald-400';
+      icon.className = isError ? 'text-amber-700 font-bold' : 'text-emerald-700 font-bold';
       text.textContent = msg;
       container.classList.remove('hidden');
       clearTimeout(toastTimer);
@@ -2046,15 +2231,51 @@
       if (el) copyRawText(el.textContent || el.innerText);
     }
 
+    const TAB_META = {
+      workflow: { title: '全链路工作流', sub: '从找客到收款出货 6 步数据闭环' },
+      acq: { title: '自动获客中心', sub: '多语种搜索 · 官网抓取 · AI 背调 · 第3/7/14天跟进' },
+      leads: { title: '线索初筛 & 3/7天预警', sub: 'S/A/B/C/D/E 流转台账与周五 Top 20 复盘' },
+      email: { title: '开发信 & 询盘拆解', sub: '千人千面开发信 · 公英制/BWG 拆解 · 砍价诊断' },
+      okki: { title: 'OKKI 线索定级', sub: '自动推算第 3/7 天节点与红线拦截' },
+      dualquote: { title: '双版报价表 (客户+成本)', sub: '一次录入，导出客户无成本版与内部含公式利润率版' },
+      calc: { title: '装柜与毛利计算', sub: '按吨 / 卷网 / 10 SKU 混装 / 散货 FOB 精准核算' },
+      negotiate: { title: '砍价与账期谈判库', sub: '4 大高频成交异议高情商拆解与英文回复' },
+      pi: { title: '正式 PI / 报价单', sub: '左右分栏实时预览 · 导出规范 Excel 与纯白 PDF' },
+      docs: { title: '出货单据交叉核对', sub: 'PI / CI / PL / 提单草稿 HS 编码、件数、毛净重与唛头' },
+      report: { title: '12 项标准外贸日报', sub: '一键抓取当日获客数据，规范排版直接复制提交' },
+      catalog: { title: '2026 产品参数速查', sub: '公英制与 BWG 线号秒转 · 全系产品与 6 大立柱配套' }
+    };
+
+    function toggleSidebar() {
+      if (window.innerWidth >= 1024) {
+        document.body.classList.toggle('sidebar-collapsed');
+      } else {
+        document.body.classList.toggle('sidebar-mobile-open');
+      }
+    }
+
+    function closeMobileSidebar() {
+      document.body.classList.remove('sidebar-mobile-open');
+    }
+
     function switchTab(tabKey) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
-      document.querySelectorAll('header nav button').forEach(b => b.classList.remove('main-tab-active'));
-      document.getElementById('tab-' + tabKey).classList.remove('hidden');
+      document.querySelectorAll('#app-sidebar nav button').forEach(b => b.classList.remove('sidebar-item-active'));
+      const targetSec = document.getElementById('tab-' + tabKey);
+      if (targetSec) targetSec.classList.remove('hidden');
       const navBtn = document.getElementById('nav-' + tabKey);
       if (navBtn) {
-        navBtn.classList.add('main-tab-active');
-        try { navBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {}
+        navBtn.classList.add('sidebar-item-active');
+        try { navBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
       }
+      const meta = TAB_META[tabKey];
+      if (meta) {
+        const tEl = document.getElementById('tb-view-title');
+        const sEl = document.getElementById('tb-view-sub');
+        if (tEl) tEl.textContent = meta.title;
+        if (sEl) sEl.textContent = meta.sub;
+      }
+      if (window.innerWidth < 1024) closeMobileSidebar();
       if (tabKey === 'acq' && typeof acqRefresh === 'function') acqRefresh(true);
       if (tabKey === 'workflow' && typeof wfRefresh === 'function') wfRefresh();
     }
@@ -4162,9 +4383,25 @@ ${document.getElementById('acq-dm-body').value}`;
         if (wsActive && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           wsEnter();
+          return;
+        }
+        if (e.key === 'Escape') {
+          ['ai-modal', 'acq-draft-modal', 'acq-settings-modal', 'upd-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+          });
+          closeMobileSidebar();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+          e.preventDefault();
+          toggleSidebar();
         }
       });
-      wsRafId = requestAnimationFrame(wsTick);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        wsTick(0);
+      } else {
+        wsRafId = requestAnimationFrame(wsTick);
+      }
     }
 
     // =========================================================================
