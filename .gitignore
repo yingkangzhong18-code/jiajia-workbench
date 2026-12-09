@@ -1,0 +1,16 @@
+# 严禁将个人 API 密钥、客户线索库、运行状态与日志推送到远程仓库
+config.json
+config.json.*
+data/leads.json
+data/leads.json.*
+data/state.json
+data/state.json.*
+data/urls.txt
+data/quotation_sheet-16.xlsx
+data/inbox/*
+!data/inbox/.gitkeep
+logs/
+output/
+__pycache__/
+*.pyc
+.DS_Store
