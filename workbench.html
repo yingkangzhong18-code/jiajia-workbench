@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>安加外贸全能工作台 Pro | ANJIA & CONQUER Workbench</title>
+  <title>佳佳百宝袋 | JIAJIA Trade Workstation</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Instrument+Serif&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Instrument+Serif&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --cream-bg: #f6f1e7;
@@ -68,6 +69,8 @@
       padding: 12px 10px 4px;
     }
     .sidebar-item {
+      position: relative;
+      z-index: 2;
       width: 100%;
       min-height: 34px;
       display: flex;
@@ -79,17 +82,43 @@
       font-weight: 500;
       color: var(--warm-sub);
       text-align: left;
-      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      transition: color 0.16s ease, transform 0.14s ease;
     }
     .sidebar-item:hover {
-      background-color: rgba(67, 55, 43, 0.06);
+      background-color: transparent;
       color: var(--warm-ink);
     }
     .sidebar-item-active {
-      background-color: rgba(143, 95, 36, 0.13) !important;
+      background-color: transparent !important;
       color: #6d4414 !important;
       font-weight: 600;
+      box-shadow: none;
+    }
+    #app-nav:not(.sidebar-nav-ready) .sidebar-item-active {
+      background-color: rgba(143, 95, 36, 0.13) !important;
       box-shadow: inset 0 0 0 1px rgba(143, 95, 36, 0.16);
+    }
+    #sidebar-hover-pill,
+    #sidebar-gooey-pill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 34px;
+      border-radius: 10px;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, height, opacity;
+    }
+    #sidebar-hover-pill {
+      z-index: 0;
+      background: rgba(67, 55, 43, 0.055);
+      transition: opacity 0.16s ease;
+    }
+    #sidebar-gooey-pill {
+      z-index: 1;
+      background: rgba(143, 95, 36, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(143, 95, 36, 0.2), 0 1px 2px rgba(67, 55, 43, 0.06);
     }
     .sidebar-icon {
       width: 16px;
@@ -255,6 +284,66 @@
       transform-origin: left;
     }
 
+    /* React Bits + Taste-Skill Industrial Polish */
+    .rb-kpi-num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      letter-spacing: -0.03em;
+    }
+    .rb-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .rb-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .rb-glare {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .rb-glare:hover {
+      transform: translateY(-2px);
+    }
+    .rb-glare::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      width: 55%;
+      background: linear-gradient(108deg, transparent 25%, rgba(255, 250, 240, 0.52) 50%, transparent 75%);
+      transform: translateX(-165%) skewX(-18deg);
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .rb-glare:hover::after {
+      transform: translateX(270%) skewX(-18deg);
+    }
+    .rb-magnet {
+      will-change: transform;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .rb-magnet:active {
+      transform: scale(0.97) !important;
+    }
+    .rb-spark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .rb-spark-dot {
+      position: fixed;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      pointer-events: none;
+    }
+
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; }
       #ws-splash, #app-sidebar, #app-topbar, #sidebar-backdrop, header, nav, footer, .no-print, #toast-container, #ai-modal, #acq-draft-modal, #acq-settings-modal, #upd-modal { display: none !important; }
@@ -270,7 +359,7 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-950">
 
-  <!-- 🎨 WORKSTATION 流体遮罩封面进入页 (Editorial Serif + #FF4301 Liquid Blobs + Fluid Mask) -->
+  <!-- WORKSTATION 流体遮罩封面进入页 (Editorial Serif + #FF4301 Liquid Blobs + Fluid Mask) -->
   <div id="ws-splash" onclick="wsEnter()" role="button" tabindex="0" aria-label="Enter Workstation">
     <svg id="ws-svg" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -280,7 +369,7 @@
           <path id="ws-blob-cursor" d="" />
         </clipPath>
         <g id="ws-hero-glyphs">
-          <text id="ws-hero-text" class="ws-serif" x="0" y="0" text-anchor="middle">WORKSTATION</text>
+          <text id="ws-hero-text" class="ws-serif" x="0" y="0" text-anchor="middle"><tspan class="ws-char">W</tspan><tspan class="ws-char">O</tspan><tspan class="ws-char">R</tspan><tspan class="ws-char">K</tspan><tspan class="ws-char">S</tspan><tspan class="ws-char">T</tspan><tspan class="ws-char">A</tspan><tspan class="ws-char">T</tspan><tspan class="ws-char">I</tspan><tspan class="ws-char">O</tspan><tspan class="ws-char">N</tspan></text>
         </g>
       </defs>
 
@@ -296,16 +385,15 @@
     </svg>
 
     <!-- 顶部瑞士网格风极简排版栏 -->
-    <div class="absolute inset-x-0 top-0 p-6 sm:p-10 lg:px-14 flex flex-col sm:flex-row items-start justify-between gap-6 pointer-events-none text-[#181411]">
-      <div class="flex flex-col sm:flex-row items-start gap-8 lg:gap-20">
+    <div id="ws-top-hud" class="absolute inset-x-0 top-0 p-6 sm:p-10 lg:px-14 flex flex-col sm:flex-row items-start justify-between gap-6 pointer-events-none text-[#181411]">
+      <div class="flex flex-col sm:flex-row items-start gap-8 lg:gap-16">
         <div class="text-[11px] leading-[1.45] tracking-[0.08em] uppercase font-semibold shrink-0 whitespace-nowrap">
-          <div>ANJIA &amp; CONQUER</div>
-          <div class="opacity-65 font-normal">EST. 1996 · WIRE MESH</div>
-          <div class="opacity-65 font-normal">TRADE OS PRO</div>
+          <div>佳佳百宝袋 · JIAJIA</div>
+          <div class="opacity-65 font-normal">WIRE MESH WORKSTATION</div>
         </div>
-        <div class="max-w-xs text-[11px] sm:text-xs leading-[1.55] text-[#221d18]/85 font-normal">
-          <div class="uppercase tracking-[0.1em] text-[10px] font-semibold opacity-60 mb-1">01 / OPERATING SYSTEM</div>
-          Automated global buyer discovery, container costing, dual-sheet quotation, and multi-stage follow-up — crafted in one unified workstation.
+        <div class="hidden sm:block text-[11px] leading-[1.45] tracking-[0.08em] uppercase text-[#221d18]/75 font-medium">
+          <div>01 / TRADE OS</div>
+          <div class="opacity-65 font-normal">SOURCING · QUOTATION · FULFILLMENT</div>
         </div>
       </div>
 
@@ -313,15 +401,15 @@
         <span onclick="event.stopPropagation(); wsEnter('workflow')" class="ws-nav-link">Workflow</span>
         <span onclick="event.stopPropagation(); wsEnter('acq')" class="ws-nav-link">Acquisition</span>
         <span onclick="event.stopPropagation(); wsEnter('dualquote')" class="ws-nav-link">Quotation</span>
-        <span onclick="event.stopPropagation(); wsEnter()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14110e] text-[#faf6ee] hover:bg-[#2c251f] transition-colors">Enter <span>↗</span></span>
+        <span onclick="event.stopPropagation(); wsEnter()" class="rb-magnet inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14110e] text-[#faf6ee] hover:bg-[#2c251f] transition-colors">Enter <span>↗</span></span>
       </div>
     </div>
 
     <!-- 中下部轻提示胶囊 -->
-    <div class="absolute inset-x-0 bottom-[38%] sm:bottom-[41%] flex justify-center pointer-events-none">
+    <div id="ws-bottom-pill" class="absolute inset-x-0 bottom-[38%] sm:bottom-[41%] flex justify-center pointer-events-none">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#181411]/10 backdrop-blur-xs border border-[#181411]/15 text-[#181411] text-[11px] tracking-[0.14em] uppercase font-semibold">
         <span class="w-1.5 h-1.5 rounded-full bg-[#FF4301] animate-ping"></span>
-        <span>Click Anywhere to Enter Workstation</span>
+        <span>Click Anywhere to Enter</span>
       </div>
     </div>
   </div>
@@ -334,21 +422,16 @@
     </div>
   </div>
 
-  <!-- ⚙️ AI 引擎设置弹窗 -->
+  <!-- AI 引擎设置弹窗 -->
   <div id="ai-modal" onclick="if(event.target===this) toggleAiModal(false)" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span>⚙️</span> AI 引擎设置 (Google Gemini API)
-          </h3>
-          <p class="text-xs text-slate-500 mt-0.5">密钥仅保存在当前浏览器本地存储，不上传任何服务器</p>
-        </div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">AI 引擎设置 (Google Gemini API)</h3>
         <button onclick="toggleAiModal(false)" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 text-sm font-bold">✕</button>
       </div>
 
       <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-800 leading-relaxed">
-        <strong>免费获取方式：</strong>登录 <code class="bg-blue-100 px-1 py-0.5 rounded">aistudio.google.com</code> → 点击左侧 <strong>Get API key</strong> → 创建密钥并粘贴到下方。新账号默认使用 <strong>gemini-3.8-flash</strong>（免费层可用）。
+        <strong>获取 Key：</strong><code class="bg-blue-100 px-1 py-0.5 rounded">aistudio.google.com</code> → Get API key，默认模型 <strong>gemini-3.8-flash</strong>（仅存本地浏览器）。
       </div>
 
       <div class="space-y-3">
@@ -383,7 +466,7 @@
     </div>
   </div>
 
-  <!-- ✉️ 获客草稿弹窗 -->
+  <!-- 获客草稿弹窗 -->
   <div id="acq-draft-modal" onclick="if(event.target===this) acqCloseDraft()" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full p-6 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
@@ -403,27 +486,24 @@
         <textarea id="acq-dm-wa" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed"></textarea></div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
         <div class="flex flex-wrap gap-2">
-          <button onclick="acqDraftMail()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">✉️ 用邮箱客户端打开</button>
-          <button onclick="acqDraftCopy()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">📋 复制标题+正文</button>
-          <button onclick="acqDraftWa()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">💬 WhatsApp</button>
-          <button onclick="acqDraftAi()" id="acq-dm-ai" class="px-3 py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-blue-800">🧠 AI 重写本步</button>
+          <button onclick="acqDraftMail()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">邮箱客户端打开</button>
+          <button onclick="acqDraftCopy()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">复制标题+正文</button>
+          <button onclick="acqDraftWa()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WhatsApp</button>
+          <button onclick="acqDraftAi()" id="acq-dm-ai" class="px-3 py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-blue-800">AI 重写本步</button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="acqDraftSave()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">💾 保存修改</button>
-          <button onclick="acqDraftMarkSent()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">✓ 已发送本步</button>
+          <button onclick="acqDraftSave()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">保存修改</button>
+          <button onclick="acqDraftMarkSent()" class="rb-magnet px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">✓ 已发送本步</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ⚙️ 获客引擎设置弹窗 -->
+  <!-- 获客引擎设置弹窗 -->
   <div id="acq-settings-modal" onclick="if(event.target===this) acqToggleSettings(false)" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-5 max-h-[88vh] flex flex-col">
-      <div class="flex items-start justify-between border-b border-slate-100 pb-3 shrink-0">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">⚙️ 自动获客引擎设置</h3>
-          <p class="text-xs text-slate-500 mt-0.5">保存到本机项目目录 config.json（权限 600，仅本人可读），不会上传任何服务器</p>
-        </div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <h3 class="text-base font-bold text-slate-900">自动获客引擎设置</h3>
         <button onclick="acqToggleSettings(false)" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 text-sm font-bold">✕</button>
       </div>
       <div class="overflow-y-auto flex-1 space-y-3.5 py-3 pr-1">
@@ -475,21 +555,19 @@
   </div>
 
 
-  <!-- 🔄 在线热更新弹窗 -->
+  <!-- 在线热更新弹窗 -->
   <div id="upd-modal" onclick="if(event.target===this) updCloseModal()" class="fixed inset-0 z-50 hidden bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span>🔄</span> 在线热更新工作台 (GitHub 同步)
-          </h3>
-          <p class="text-xs text-slate-500 mt-0.5">当前版本 <strong id="upd-cur-ver" class="font-mono text-slate-800">v1.2.0</strong> · 更新日期 <span id="upd-cur-date">--</span></p>
+          <h3 class="text-base font-bold text-slate-900">在线热更新 (GitHub 同步)</h3>
+          <p class="text-xs text-slate-500 mt-0.5 rb-mono">当前版本 <strong id="upd-cur-ver" class="text-slate-800">v1.4.0</strong> · 更新日期 <span id="upd-cur-date">--</span></p>
         </div>
         <button onclick="updCloseModal()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 text-sm font-bold">✕</button>
       </div>
 
       <div id="upd-check-banner" class="rounded-xl p-3 text-xs font-medium border bg-slate-50 text-slate-700 border-slate-200 leading-relaxed">
-        绑定你发布用的 GitHub 仓库后，其他人点击「一键热更新」即可自动同步最新界面与引擎。
+        绑定 GitHub 仓库后可一键同步最新界面与引擎。
       </div>
 
       <div class="space-y-2">
@@ -503,14 +581,14 @@
       <div id="upd-notes" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 leading-relaxed"></div>
 
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900 leading-relaxed">
-        🔒 <strong>隐私与数据安全保护</strong>：热更新仅替换界面与引擎程序文件，<strong>绝不覆盖</strong>你的 API Key (<code class="bg-emerald-100 px-1 rounded">config.json</code>) 和客户线索库 (<code class="bg-emerald-100 px-1 rounded">data/leads.json</code>)。
+        <strong>隐私保护</strong>：热更新仅替换界面与引擎程序，绝不覆盖 <code class="bg-emerald-100 px-1 rounded">config.json</code> 和 <code class="bg-emerald-100 px-1 rounded">data/leads.json</code>。
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-        <button onclick="updCheckNow(false)" id="upd-check-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">🔍 立即检查更新</button>
+        <button onclick="updCheckNow(false)" id="upd-check-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">检查更新</button>
         <div class="flex gap-2">
           <button onclick="updCloseModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">关闭</button>
-          <button onclick="updApplyNow()" id="upd-apply-btn" disabled class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">⚡ 一键热更新到最新版</button>
+          <button onclick="updApplyNow()" id="upd-apply-btn" disabled class="rb-magnet px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">一键热更新</button>
         </div>
       </div>
     </div>
@@ -524,22 +602,24 @@
     <!-- 左侧 macOS 风格半透明侧边栏 (Functional Layer: Apple Liquid Glass) -->
     <aside id="app-sidebar" class="apple-glass border-r shrink-0 flex flex-col justify-between sticky top-0 h-screen overflow-y-auto px-3 py-4 select-none">
       <div>
-        <!-- 品牌头：点击 AJ 随时返回 WORKSTATION 封面 -->
+        <!-- 品牌头：点击 佳 随时返回 WORKSTATION 封面 -->
         <div class="flex items-center justify-between px-1.5 pb-3.5 border-b border-slate-200/80">
-          <div onclick="wsShowSplash()" title="点击返回 WORKSTATION 封面页" class="flex items-center gap-2.5 cursor-pointer group min-w-0">
-            <div class="w-8 h-8 rounded-[10px] bg-slate-900 text-[#faf6ee] flex items-center justify-center font-bold text-xs tracking-wide shadow-xs shrink-0 group-hover:opacity-90 transition-opacity">
-              AJ
+          <div onclick="wsShowSplash()" title="返回 WORKSTATION 封面页" class="flex items-center gap-2.5 cursor-pointer group min-w-0">
+            <div class="w-8 h-8 rounded-[10px] bg-slate-900 text-[#faf6ee] flex items-center justify-center font-bold text-sm tracking-wide shadow-xs shrink-0 group-hover:opacity-90 transition-opacity">
+              佳
             </div>
             <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-900 tracking-tight truncate">ANJIA WORKSTATION</div>
-              <div class="text-[11px] text-slate-500 truncate">外贸全能工作台 Pro</div>
+              <div class="text-sm font-bold text-slate-900 tracking-tight truncate">佳佳百宝袋</div>
+              <div class="text-[10px] text-slate-500 uppercase tracking-[0.08em] truncate rb-mono">TRADE OS</div>
             </div>
           </div>
           <button onclick="closeMobileSidebar()" class="lg:hidden text-slate-500 hover:text-slate-900 p-1 rounded-lg" aria-label="关闭侧边栏">✕</button>
         </div>
 
         <!-- 4 大业务分组导航（保留全部 12 个原生 id="nav-*" 与 #acq-nav-badge） -->
-        <nav aria-label="主导航" class="mt-2 space-y-0.5">
+        <nav aria-label="主导航" id="app-nav" class="relative mt-2 space-y-0.5">
+          <div id="sidebar-hover-pill" aria-hidden="true"></div>
+          <div id="sidebar-gooey-pill" aria-hidden="true"></div>
           <div class="sidebar-group-title">工作总览</div>
           <button onclick="switchTab('workflow')" id="nav-workflow" class="sidebar-item sidebar-item-active">
             <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -598,11 +678,6 @@
           </button>
         </nav>
       </div>
-
-      <div class="mt-4 pt-3 border-t border-slate-200/80 px-2 text-[11px] text-slate-500 flex items-center justify-between">
-        <span>⌘\ 折叠侧边栏</span>
-        <span>Esc 关弹窗</span>
-      </div>
     </aside>
 
     <!-- 右侧内容工作区 -->
@@ -616,16 +691,18 @@
             </button>
             <div class="min-w-0 flex items-baseline gap-2.5">
               <h1 id="tb-view-title" class="text-[15px] font-semibold text-slate-900 tracking-tight truncate">全链路工作流</h1>
-              <span id="tb-view-sub" class="hidden sm:inline text-xs text-slate-500 truncate">从找客到收款出货 6 步数据闭环</span>
+              <span id="tb-view-sub" class="hidden"></span>
             </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <button onclick="updOpenModal()" id="upd-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100" title="从 GitHub 检查并热更新最新工作台（不覆盖本地密钥与客户数据）">
-              <span id="upd-status-text">🔄 更新</span>
+            <button onclick="updOpenModal()" id="upd-status-pill" class="rb-magnet inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100" title="从 GitHub 检查并热更新（不覆盖本地密钥与客户数据）">
+              <span id="upd-status-dot" class="rb-status-dot bg-stone-400"></span>
+              <span id="upd-status-text" class="rb-mono">v1.4.0</span>
             </button>
-            <button onclick="toggleAiModal(true)" id="ai-status-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
-              <span id="ai-status-text">🟡 本地规则模式 (点此配置 AI)</span>
+            <button onclick="toggleAiModal(true)" id="ai-status-pill" class="rb-magnet inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+              <span id="ai-status-dot" class="rb-status-dot bg-amber-500"></span>
+              <span id="ai-status-text">本地规则模式</span>
             </button>
           </div>
         </div>
@@ -634,7 +711,7 @@
       <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- =================================================================== -->
-    <!-- TAB 0: 🔄 全链路客户开发工作流总控台 (找客→触达→询盘→核价→PI→出货→日报) -->
+    <!-- TAB 0: 全链路客户开发工作流总控台 -->
     <!-- =================================================================== -->
     <section id="tab-workflow" class="tab-section space-y-5">
 
@@ -642,46 +719,45 @@
       <div class="bg-gradient-to-r from-[#f6efe0] via-[#efe4cc] to-[#f8f2e4] border border-[#e2d4b7] rounded-2xl p-5 text-[#3a3024] shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#fffdf8] border border-[#dfd0b2] text-[#845b26] text-[11px] font-semibold">全链路自动化总控台</span>
-            <span id="wf-engine-pill" class="px-2.5 py-0.5 rounded-full bg-[#fffdf8]/80 border border-[#e2d4b7] text-[11px] text-[#6e6253]">检测本地引擎…</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#fffdf8] border border-[#dfd0b2] text-[#845b26] text-[11px] font-semibold rb-mono">TRADE WORKFLOW</span>
+            <span id="wf-engine-pill" class="px-2.5 py-0.5 rounded-full bg-[#fffdf8]/80 border border-[#e2d4b7] text-[11px] text-[#6e6253] inline-flex items-center gap-1.5"><span class="rb-status-dot bg-stone-400"></span>检测本地引擎…</span>
           </div>
-          <h2 class="text-lg font-extrabold tracking-tight mt-1.5 text-[#2f2820]">🔄 外贸客户开发全流程工作流（6 步闭环 · 数据一键流转）</h2>
-          <p class="text-xs text-[#6e6253] mt-0.5">从自动搜客、3/7/14天跟进、询盘拆解、装柜双版报价、砍价出 PI 到四单核对与 12 项日报，全程免重复录入</p>
+          <h2 class="text-lg font-extrabold tracking-tight mt-1.5 text-[#2f2820]">全链路客户开发工作流</h2>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
-          <button onclick="wfMorningRoutine()" class="px-4 py-2.5 rounded-xl bg-[#9c6e32] hover:bg-[#845b26] text-white text-xs font-bold shadow-xs transition-colors">🌅 早晨一键启动（跑获客+看队列）</button>
-          <button onclick="wfEveningRoutine()" class="px-4 py-2.5 rounded-xl bg-[#4c7c59] hover:bg-[#3d6648] text-white text-xs font-bold shadow-xs transition-colors">🌇 下班一键收尾（入台账+出日报）</button>
-          <button onclick="wfRefresh()" class="px-3 py-2.5 rounded-xl bg-[#fffdf8] hover:bg-[#f4eee1] border border-[#d8c8aa] text-[#43372b] text-xs font-semibold transition-colors">🔄 刷新看板</button>
+          <button onclick="wfMorningRoutine()" class="rb-magnet px-4 py-2.5 rounded-xl bg-[#9c6e32] hover:bg-[#845b26] text-white text-xs font-bold shadow-xs transition-colors">早晨一键启动</button>
+          <button onclick="wfEveningRoutine()" class="rb-magnet px-4 py-2.5 rounded-xl bg-[#4c7c59] hover:bg-[#3d6648] text-white text-xs font-bold shadow-xs transition-colors">下班一键收尾</button>
+          <button onclick="wfRefresh()" class="px-3 py-2.5 rounded-xl bg-[#fffdf8] hover:bg-[#f4eee1] border border-[#d8c8aa] text-[#43372b] text-xs font-semibold transition-colors">刷新</button>
         </div>
       </div>
 
       <!-- 6 步可视化业务流水线 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <!-- Step 1 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-blue-300 transition-colors">
+        <div class="rb-glare bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-blue-300">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">STEP 1</span>
-              <span class="text-base">🚀</span>
+              <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md rb-mono">01</span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 rb-mono">SEARCH</span>
             </div>
             <div class="text-sm font-bold text-slate-900 mt-2">自动找客与背调</div>
-            <div id="wf-s1-metric" class="text-xs text-slate-600 mt-1 font-mono">线索池 0 · 合格 0</div>
+            <div id="wf-s1-metric" class="text-xs text-slate-700 mt-1 rb-mono rb-kpi-num">线索池 0 · 合格 0</div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
             <button onclick="switchTab('acq')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">进入获客</button>
-            <button onclick="wfQuickRunAcq()" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">▶ 跑一轮</button>
+            <button onclick="wfQuickRunAcq()" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">跑一轮</button>
           </div>
         </div>
 
         <!-- Step 2 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-amber-300 transition-colors">
+        <div class="rb-glare bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-amber-300">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">STEP 2</span>
-              <span class="text-base">📬</span>
+              <span class="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md rb-mono">02</span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 rb-mono">OUTREACH</span>
             </div>
             <div class="text-sm font-bold text-slate-900 mt-2">触达与 3/7天跟进</div>
-            <div id="wf-s2-metric" class="text-xs text-slate-600 mt-1 font-mono">待发 0 · 预警 0</div>
+            <div id="wf-s2-metric" class="text-xs text-slate-700 mt-1 rb-mono rb-kpi-num">待发 0 · 预警 0</div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
             <button onclick="switchTab('acq')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold">今日待发</button>
@@ -690,14 +766,14 @@
         </div>
 
         <!-- Step 3 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-indigo-300 transition-colors">
+        <div class="rb-glare bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-indigo-300">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">STEP 3</span>
-              <span class="text-base">✉️</span>
+              <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md rb-mono">03</span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 rb-mono">INQUIRY</span>
             </div>
             <div class="text-sm font-bold text-slate-900 mt-2">回盘与询盘拆解</div>
-            <div id="wf-s3-metric" class="text-xs text-slate-600 mt-1 font-mono">已回复/A类 0</div>
+            <div id="wf-s3-metric" class="text-xs text-slate-700 mt-1 rb-mono rb-kpi-num">已回复/A类 0</div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
             <button onclick="wfJumpActive('email')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">拆解询盘</button>
@@ -706,50 +782,50 @@
         </div>
 
         <!-- Step 4 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-emerald-300 transition-colors">
+        <div class="rb-glare bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-emerald-300">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">STEP 4</span>
-              <span class="text-base">📊</span>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md rb-mono">04</span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 rb-mono">QUOTE</span>
             </div>
             <div class="text-sm font-bold text-slate-900 mt-2">装柜核价与双版报价</div>
-            <div id="wf-s4-metric" class="text-xs text-slate-600 mt-1 font-mono">当前 $0.00</div>
+            <div id="wf-s4-metric" class="text-xs text-slate-700 mt-1 rb-mono rb-kpi-num">当前 $0.00</div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
-            <button onclick="switchTab('calc')" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">🧮 装柜</button>
+            <button onclick="switchTab('calc')" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">装柜</button>
             <button onclick="wfJumpActive('dualquote')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">双版报价</button>
           </div>
         </div>
 
         <!-- Step 5 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-purple-300 transition-colors">
+        <div class="rb-glare bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-purple-300">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">STEP 5</span>
-              <span class="text-base">🧾</span>
+              <span class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md rb-mono">05</span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 rb-mono">CLOSE</span>
             </div>
             <div class="text-sm font-bold text-slate-900 mt-2">砍价对冲与出 PI</div>
-            <div id="wf-s5-metric" class="text-xs text-slate-600 mt-1 font-mono">当前 PI $0.00</div>
+            <div id="wf-s5-metric" class="text-xs text-slate-700 mt-1 rb-mono rb-kpi-num">当前 PI $0.00</div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
-            <button onclick="wfJumpActive('negotiate')" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">🛡️ 谈判</button>
+            <button onclick="wfJumpActive('negotiate')" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">谈判</button>
             <button onclick="switchTab('pi')" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-semibold">正式 PI</button>
           </div>
         </div>
 
         <!-- Step 6 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-slate-400 transition-colors">
+        <div class="rb-glare bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:border-slate-400">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">STEP 6</span>
-              <span class="text-base">🔍</span>
+              <span class="text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md rb-mono">06</span>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 rb-mono">SHIP</span>
             </div>
             <div class="text-sm font-bold text-slate-900 mt-2">四单核对与日报</div>
-            <div id="wf-s6-metric" class="text-xs text-slate-600 mt-1 font-mono">审单正常</div>
+            <div id="wf-s6-metric" class="text-xs text-slate-700 mt-1 rb-mono">审单正常</div>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
-            <button onclick="switchTab('docs')" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">🔍 审单</button>
-            <button onclick="wfEveningRoutine()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">📋 12项日报</button>
+            <button onclick="switchTab('docs')" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px]">审单</button>
+            <button onclick="wfEveningRoutine()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">12项日报</button>
           </div>
         </div>
       </div>
@@ -757,31 +833,28 @@
       <!-- 主工作区：左侧当前跟进客户一键流转卡 + 右侧今日实时行动清单 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-        <!-- 左：当前正在推进的客户上下文（一次选中，全站所有模块自动带入） -->
+        <!-- 左：当前正在推进的客户上下文 -->
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">🎯 当前跟进客户工作卡（全站联动）</h3>
-              <p class="text-xs text-slate-500 mt-0.5">选定一个客户后，点下方任意环节自动带入其公司/邮箱/国家/背景，不用重复粘贴</p>
-            </div>
+            <h3 class="text-sm font-bold text-slate-900">当前跟进客户工作卡</h3>
             <button onclick="wfClearDeal()" class="text-[11px] text-slate-400 hover:text-slate-600 underline shrink-0 whitespace-nowrap ml-2">重置</button>
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">从「获客池 / 台账」快速载入客户</label>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">从获客池 / 台账载入</label>
             <select id="wf-client-picker" onchange="wfPickClient(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
-              <option value="">-- 选择一个客户一键载入 --</option>
+              <option value="">-- 选择客户一键载入 --</option>
             </select>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">客户公司 / 联系人</label>
-              <input id="wf-deal-company" oninput="wfSaveDeal()" placeholder="例：Andes Mining Hardware S.A." class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs">
+              <input id="wf-deal-company" oninput="wfSaveDeal()" placeholder="Andes Mining Hardware S.A." class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">国家 / 市场</label>
-              <input id="wf-deal-country" oninput="wfSaveDeal()" placeholder="例：Chile" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs">
+              <input id="wf-deal-country" oninput="wfSaveDeal()" placeholder="Chile" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">客户邮箱</label>
@@ -799,30 +872,27 @@
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-            <div class="text-[11px] font-bold text-slate-700">⚡ 带当前客户信息直达下一环节：</div>
+            <div class="text-[11px] font-bold text-slate-700">带当前客户直达</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <button onclick="wfJumpActive('email')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">1. ✉️ 开发信/拆询盘</button>
-              <button onclick="wfJumpActive('calc')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">2. 🧮 装柜算成本</button>
-              <button onclick="wfJumpActive('dualquote')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">3. 📊 双版报价表</button>
-              <button onclick="wfJumpActive('negotiate')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">4. 🛡️ 砍价谈判库</button>
-              <button onclick="wfJumpActive('pi')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">5. 🧾 生成正式 PI</button>
-              <button onclick="wfJumpActive('okki')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">6. 🏷️ OKKI 定级卡</button>
+              <button onclick="wfJumpActive('email')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">1. 开发信 / 拆询盘</button>
+              <button onclick="wfJumpActive('calc')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">2. 装柜算成本</button>
+              <button onclick="wfJumpActive('dualquote')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">3. 双版报价表</button>
+              <button onclick="wfJumpActive('negotiate')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">4. 砍价谈判库</button>
+              <button onclick="wfJumpActive('pi')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">5. 生成正式 PI</button>
+              <button onclick="wfJumpActive('okki')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-800 text-left">6. OKKI 定级卡</button>
             </div>
             <div class="pt-1 flex flex-wrap gap-2">
-              <button onclick="sendDualQuoteToPi()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">📊 双版报价 → 一键转 PI</button>
-              <button onclick="sendPiToDocs()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">🧾 当前 PI → 一键去四单核对</button>
+              <button onclick="sendDualQuoteToPi()" class="rb-magnet px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">双版报价 → 转 PI</button>
+              <button onclick="sendPiToDocs()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">当前 PI → 四单核对</button>
             </div>
           </div>
         </div>
 
-        <!-- 右：今日优先行动清单（自动聚合预警、待发、回盘） -->
+        <!-- 右：今日优先行动清单 -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">🔥 今日优先行动清单（自动聚合各模块待办）</h3>
-              <p class="text-xs text-slate-500 mt-0.5">按紧急度排序：回盘待报价 → 满7天定级红线 → 到期跟进 → 今日新首封 Top 5</p>
-            </div>
-            <button onclick="switchTab('acq')" class="text-xs font-semibold text-blue-600 hover:underline">查看完整获客队列 →</button>
+            <h3 class="text-sm font-bold text-slate-900">今日优先行动清单</h3>
+            <button onclick="switchTab('acq')" class="text-xs font-semibold text-blue-600 hover:underline">查看完整队列 →</button>
           </div>
 
           <div id="wf-action-list" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1">
@@ -830,62 +900,37 @@
           </div>
         </div>
       </div>
-
-      <!-- 底部流转路线说明 -->
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-bold text-slate-800">已打通的数据流转：</span>
-          <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200">获客池 ⇄ 3/7天台账</span>
-          <span>→</span>
-          <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200">回盘 → 询盘拆解</span>
-          <span>→</span>
-          <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200">装柜报价 → 双版报价表</span>
-          <span>→</span>
-          <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200">双版报价 → 正式 PI &amp; 谈判库</span>
-          <span>→</span>
-          <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200">PI → 四单核对</span>
-          <span>→</span>
-          <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200">一键出 12项日报</span>
-        </div>
-      </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: 📊 双版报价表生成器 (客户无成本版 + 内部含成本/公式/利润率版) -->
+    <!-- TAB 1: 双版报价表生成器 -->
     <!-- =================================================================== -->
     <section id="tab-dualquote" class="tab-section hidden space-y-5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs">
+        <div class="rb-glare bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
           <div class="text-xs font-semibold text-slate-500">总数量 / 总重量</div>
-          <div id="dq-kpi-wt" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 font-mono">601 / 4,404.5 kg</div>
-          <div class="text-[11px] text-slate-400">港杂费自动按实时总重分摊</div>
+          <div id="dq-kpi-wt" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5 rb-mono rb-kpi-num">601 / 4,404.5 kg</div>
         </div>
-        <div class="bg-blue-50 rounded-xl border border-blue-200 p-3.5 shadow-xs">
+        <div class="rb-glare bg-blue-50/70 rounded-xl border border-blue-200 p-4 shadow-xs">
           <div class="text-xs font-semibold text-blue-800">客户报价总额 (USD)</div>
-          <div id="dq-kpi-usd" class="text-base sm:text-lg font-extrabold text-blue-900 mt-1 font-mono">$6,110.84</div>
-          <div class="text-[11px] text-blue-700">单价自动向上取整 2 位小数</div>
+          <div id="dq-kpi-usd" class="text-xl sm:text-2xl font-extrabold text-blue-900 mt-1.5 rb-mono rb-kpi-num">$6,110.84</div>
         </div>
-        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 shadow-xs">
+        <div class="rb-glare bg-slate-50 rounded-xl border border-slate-200 p-4 shadow-xs">
           <div class="text-xs font-semibold text-slate-600">整单总成本 (RMB)</div>
-          <div id="dq-kpi-cost" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 font-mono">¥29,033.00</div>
-          <div class="text-[11px] text-slate-400">不含港杂费的纯产品成本</div>
+          <div id="dq-kpi-cost" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5 rb-mono rb-kpi-num">¥29,033.00</div>
         </div>
-        <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-3.5 shadow-xs">
-          <div class="text-xs font-semibold text-emerald-800">整单总毛利 & 综合利润率</div>
-          <div id="dq-kpi-profit" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-1 font-mono">¥5,542.98 (13.7%)</div>
-          <div class="text-[11px] text-emerald-700">扣除成本与全部港杂后实赚毛利</div>
+        <div class="rb-glare bg-emerald-50/70 rounded-xl border border-emerald-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-emerald-800">整单总毛利 &amp; 综合利润率</div>
+          <div id="dq-kpi-profit" class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1.5 rb-mono rb-kpi-num">¥5,542.98 (13.7%)</div>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">📊 双版报价表生成器（一次录入，一键出两份表）</h2>
-            <p class="text-xs text-slate-500 mt-0.5">第一份【客户版】无成本无公式直接发客户；第二份【内部核算版】带实时 Excel 公式、单件成本与利润率</p>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">双版报价表生成器</h2>
           <div class="flex flex-wrap gap-2">
-            <button onclick="exportDualQuoteExcel('client')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">📄 导出客户版 (无成本 .xls)</button>
-            <button onclick="exportDualQuoteExcel('internal')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">📊 导出内部核算版 (含公式利润率 .xls)</button>
+            <button onclick="exportDualQuoteExcel('client')" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">导出客户版 (无成本 .xls)</button>
+            <button onclick="exportDualQuoteExcel('internal')" class="rb-magnet px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">导出内部核算版 (含公式 .xls)</button>
           </div>
         </div>
 
@@ -918,7 +963,7 @@
           </div>
 
           <div class="lg:col-span-4 bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2.5">
-            <div class="text-xs font-bold text-amber-900">⚙️ 内部核算参数（修改即全表重算）</div>
+            <div class="text-xs font-bold text-amber-900">内部核算参数</div>
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[11px] font-semibold text-amber-900 mb-1">汇率</label>
@@ -933,7 +978,7 @@
                 <input id="dq-margin" type="number" step="0.5" value="16" oninput="applyGlobalMarginToDual()" class="w-full rounded-lg border border-amber-300 px-2 py-1.5 text-xs font-mono font-bold bg-white" />
               </div>
             </div>
-            <div class="text-[11px] text-amber-800">公式：FOB = (成本/(1-利润率) + 港杂/总重×单重) / 汇率，单价向上取整</div>
+            <div class="text-[11px] text-amber-800 rb-mono">FOB = (成本/(1-利润率) + 港杂/总重×单重) / 汇率</div>
           </div>
         </div>
 
@@ -964,12 +1009,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-2">
             <button onclick="addDualQuoteRow()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">+ 添加一行产品</button>
-            <button onclick="clearDualQuoteItems()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 hover:text-red-600 text-xs font-medium text-slate-500">清空重填新客户</button>
+            <button onclick="clearDualQuoteItems()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 hover:text-red-600 text-xs font-medium text-slate-500">清空重填</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="copyDualQuoteSummary()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">📋 复制纯文本报价给客户</button>
-            <button onclick="sendDualQuoteToNeg()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">🛡️ 带入砍价谈判库</button>
-            <button onclick="sendDualQuoteToPi()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">🧾 一键转正式 PI</button>
+            <button onclick="copyDualQuoteSummary()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">复制纯文本报价</button>
+            <button onclick="sendDualQuoteToNeg()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">带入谈判库</button>
+            <button onclick="sendDualQuoteToPi()" class="rb-magnet px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">一键转正式 PI</button>
           </div>
         </div>
 
@@ -1025,8 +1070,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
-            <h2 class="text-base font-bold text-slate-900">安加精准装柜与报价核算引擎</h2>
-            <p class="text-xs text-slate-500 mt-0.5">自动校验毛利底线：铁丝/不锈钢丝无退税 ≥4%，钉子/丝网有退税 ≥5%</p>
+            <h2 class="text-base font-bold text-slate-900">装柜与报价核算引擎</h2>
           </div>
           <div class="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">
             <div class="flex items-center gap-2">
@@ -1078,8 +1122,8 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="sendTonToDualQuote()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">📊 导入双版报价表</button>
-              <button onclick="copyElText('ton-result')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">📋 复制按吨报价结果</button>
+              <button onclick="sendTonToDualQuote()" class="rb-magnet px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">导入双版报价表</button>
+              <button onclick="copyElText('ton-result')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">复制按吨报价结果</button>
             </div>
           </div>
           <div class="lg:col-span-6 space-y-2.5">
@@ -1137,8 +1181,8 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="sendRollToDualQuote()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">📊 导入双版报价表</button>
-              <button onclick="copyElText('roll-result')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">📋 复制卷网装柜报价</button>
+              <button onclick="sendRollToDualQuote()" class="rb-magnet px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">导入双版报价表</button>
+              <button onclick="copyElText('roll-result')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">复制卷网装柜报价</button>
             </div>
           </div>
           <div class="lg:col-span-6 space-y-2.5">
@@ -1214,9 +1258,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button onclick="addMixRow()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">+ 添加混装 SKU (最多10个)</button>
             <div class="flex flex-wrap gap-2">
-              <button onclick="sendMixToDualQuote()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">📊 导入双版报价表</button>
-              <button onclick="sendMixToPi()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">🧾 导入正式 PI</button>
-              <button onclick="copyMixSummary()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">📋 复制混柜报价</button>
+              <button onclick="sendMixToDualQuote()" class="rb-magnet px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">导入双版报价表</button>
+              <button onclick="sendMixToPi()" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">导入正式 PI</button>
+              <button onclick="copyMixSummary()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">复制混柜报价</button>
             </div>
           </div>
         </div>
@@ -1263,7 +1307,7 @@
                 <input type="number" id="lcl-land-fee" value="800" oninput="calcLcl()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
               </div>
             </div>
-            <button onclick="copyElText('lcl-result')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">📋 复制散货报价</button>
+            <button onclick="copyElText('lcl-result')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">复制散货报价</button>
           </div>
           <div class="lg:col-span-6 space-y-2.5">
             <div id="lcl-alert" class="rounded-xl p-3 text-xs font-medium border"></div>
@@ -1274,17 +1318,17 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB: 🚀 自动获客中心 (本地 Python 引擎：搜索→抓官网→AI评分→草稿→跟进排期) -->
+    <!-- TAB: 自动获客中心 -->
     <!-- =================================================================== -->
     <section id="tab-acq" class="tab-section hidden space-y-5">
 
       <!-- 引擎状态条 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div id="acq-conn-dot" class="mt-1 w-3 h-3 rounded-full bg-slate-300 shrink-0"></div>
+        <div class="flex items-center gap-3">
+          <div id="acq-conn-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></div>
           <div>
-            <div class="text-sm font-bold text-slate-900">🚀 自动获客引擎 <span id="acq-conn-text" class="ml-1 text-xs font-medium text-slate-500">检测中…</span></div>
-            <div id="acq-conn-sub" class="text-xs text-slate-500 mt-0.5">搜索客户 → 抓官网邮箱/WhatsApp → AI 背调评分 → 生成首封 + 第3/7/14天跟进草稿 → 每日待发清单</div>
+            <div class="text-sm font-bold text-slate-900">自动获客引擎 <span id="acq-conn-text" class="ml-1.5 text-xs font-medium text-slate-500 rb-mono">检测中…</span></div>
+            <div id="acq-conn-sub" class="hidden"></div>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -1293,39 +1337,33 @@
           <select id="acq-opt-max" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white">
             <option value="10">本次背调 10 条</option><option value="25">25 条</option><option value="40" selected>40 条</option><option value="80">80 条</option>
           </select>
-          <button onclick="acqRun()" id="acq-run-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50">▶ 立即运行获客</button>
-          <button onclick="acqOpenReport()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">📄 今日待发清单</button>
-          <button onclick="acqToggleSettings(true)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">⚙️ 引擎设置</button>
+          <button onclick="acqRun()" id="acq-run-btn" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50">立即运行获客</button>
+          <button onclick="acqOpenReport()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">今日待发清单</button>
+          <button onclick="acqToggleSettings(true)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">引擎设置</button>
         </div>
       </div>
 
       <!-- 离线提示 -->
       <div id="acq-offline" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
-        <b>未连接本地获客引擎。</b> 自动搜索/抓取/定时任务需要本地引擎（浏览器本身无法跨站抓取官网）。启动方法：<br>
-        ① 在 Finder 中双击项目目录下的 <code class="bg-amber-100 px-1 rounded">启动工作台.command</code>；或 ② 终端执行
-        <code class="bg-amber-100 px-1 rounded">python3 engine/server.py</code>，然后访问 <code class="bg-amber-100 px-1 rounded">http://127.0.0.1:8765</code>。<br>
-        下方「获客关键词矩阵」离线也可使用（可直接打开 Google / 地图 / LinkedIn 搜索）。
+        <b>未连接本地获客引擎</b>：双击 <code class="bg-amber-100 px-1 rounded">启动工作台.command</code> 或执行 <code class="bg-amber-100 px-1 rounded">python3 engine/server.py</code> 后访问 <code class="bg-amber-100 px-1 rounded">http://127.0.0.1:8765</code>。
       </div>
 
       <!-- 漏斗 KPI -->
       <div class="grid grid-cols-3 lg:grid-cols-6 gap-3">
-        <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold text-slate-500">线索池总数</div><div id="acq-k-total" class="text-xl font-extrabold text-slate-900 mt-1">0</div></div>
-        <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold text-slate-500">已找到邮箱</div><div id="acq-k-email" class="text-xl font-extrabold text-slate-900 mt-1">0</div></div>
-        <div class="bg-blue-50 rounded-xl border border-blue-200 p-3"><div class="text-[11px] font-semibold text-blue-800">合格 S/A/B</div><div id="acq-k-qual" class="text-xl font-extrabold text-blue-900 mt-1">0</div></div>
-        <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold text-slate-500">已触达</div><div id="acq-k-sent" class="text-xl font-extrabold text-slate-900 mt-1">0</div></div>
-        <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-3"><div class="text-[11px] font-semibold text-emerald-800">已回复 / 回复率</div><div id="acq-k-replied" class="text-xl font-extrabold text-emerald-900 mt-1">0</div></div>
-        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold text-slate-500">已拦截 D/E</div><div id="acq-k-filt" class="text-xl font-extrabold text-slate-700 mt-1">0</div></div>
+        <div class="rb-glare bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-semibold text-slate-500">线索池总数</div><div id="acq-k-total" class="text-2xl font-extrabold text-slate-900 mt-1 rb-mono rb-kpi-num">0</div></div>
+        <div class="rb-glare bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-semibold text-slate-500">已找到邮箱</div><div id="acq-k-email" class="text-2xl font-extrabold text-slate-900 mt-1 rb-mono rb-kpi-num">0</div></div>
+        <div class="rb-glare bg-blue-50/70 rounded-xl border border-blue-200 p-3.5"><div class="text-[11px] font-semibold text-blue-800">合格 S/A/B</div><div id="acq-k-qual" class="text-2xl font-extrabold text-blue-900 mt-1 rb-mono rb-kpi-num">0</div></div>
+        <div class="rb-glare bg-white rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-semibold text-slate-500">已触达</div><div id="acq-k-sent" class="text-2xl font-extrabold text-slate-900 mt-1 rb-mono rb-kpi-num">0</div></div>
+        <div class="rb-glare bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5"><div class="text-[11px] font-semibold text-emerald-800">已回复 / 回复率</div><div id="acq-k-replied" class="text-2xl font-extrabold text-emerald-900 mt-1 rb-mono rb-kpi-num">0</div></div>
+        <div class="rb-glare bg-slate-50 rounded-xl border border-slate-200 p-3.5"><div class="text-[11px] font-semibold text-slate-500">已拦截 D/E</div><div id="acq-k-filt" class="text-2xl font-extrabold text-slate-700 mt-1 rb-mono rb-kpi-num">0</div></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- 今日待办 -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">📬 今日待发队列 <span id="acq-q-count" class="text-xs font-medium text-slate-500"></span></h2>
-              <p class="text-xs text-slate-500 mt-0.5">到期跟进优先；点「✉️ 发邮件」用本机邮箱客户端打开草稿 → 发送后点 ✓ 标记，系统自动排期下一步</p>
-            </div>
-            <button onclick="acqRefresh()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">🔄 刷新</button>
+            <h2 class="text-base font-bold text-slate-900">今日待发队列 <span id="acq-q-count" class="text-xs font-medium text-slate-500 rb-mono"></span></h2>
+            <button onclick="acqRefresh()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">刷新</button>
           </div>
           <div id="acq-queue" class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
             <div class="text-xs text-slate-400">暂无数据</div>
@@ -1336,24 +1374,22 @@
         <div class="lg:col-span-5 space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 class="text-base font-bold text-slate-900">🖥️ 运行日志</h2>
-              <span id="acq-last-run" class="text-[11px] text-slate-500"></span>
+              <h2 class="text-base font-bold text-slate-900">运行日志</h2>
+              <span id="acq-last-run" class="text-[11px] text-slate-500 rb-mono"></span>
             </div>
-            <pre id="acq-log" class="bg-slate-900 text-emerald-200 rounded-xl p-3 text-[11px] leading-relaxed whitespace-pre-wrap h-[220px] overflow-y-auto">等待运行…</pre>
+            <pre id="acq-log" class="bg-slate-900 text-emerald-200 rounded-xl p-3 text-[11px] leading-relaxed whitespace-pre-wrap h-[220px] overflow-y-auto rb-mono">等待运行…</pre>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
             <div class="border-b border-slate-100 pb-3">
-              <h2 class="text-base font-bold text-slate-900">📥 导入客户名单</h2>
-              <p class="text-xs text-slate-500 mt-0.5">OKKI / 海关数据 Excel·CSV（自动识别 公司/国家/网址/邮箱/联系人 列），或每行粘贴一个官网 / LinkedIn 公司官网</p>
+              <h2 class="text-base font-bold text-slate-900">导入客户名单</h2>
             </div>
             <textarea id="acq-urls" rows="3" placeholder="www.example-fencing.cl&#10;https://www.ferreteria-xyz.pe" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"></textarea>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="acqImportUrls()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">＋ 加入网址并背调</button>
               <label class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
-                📂 上传 Excel/CSV<input type="file" id="acq-file" accept=".csv,.xlsx,.xlsm,.tsv,.txt" class="hidden" onchange="acqImportFile(this)">
+                上传 Excel / CSV<input type="file" id="acq-file" accept=".csv,.xlsx,.xlsm,.tsv,.txt" class="hidden" onchange="acqImportFile(this)">
               </label>
             </div>
-            <p class="text-[11px] text-slate-400">也可把文件直接放进 <code>data/inbox/</code>，每天定时任务会自动导入。</p>
           </div>
         </div>
       </div>
@@ -1361,13 +1397,10 @@
       <!-- 获客关键词矩阵 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">🧭 获客关键词矩阵（多语种买家词 · 自动避开同行）</h2>
-            <p class="text-xs text-slate-500 mt-0.5">市场 × 产品 × 买家角色 → 本地语言搜索词；可一键加入引擎词库轮换搜索，或直接打开 Google / 地图 / LinkedIn</p>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">获客关键词矩阵</h2>
           <div class="flex flex-wrap gap-2">
-            <button onclick="acqGenKeywords()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">⚡ 生成关键词</button>
-            <button onclick="acqAddKeywordsToEngine()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">➕ 勾选项加入引擎词库</button>
+            <button onclick="acqGenKeywords()" class="rb-magnet px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">生成关键词</button>
+            <button onclick="acqAddKeywordsToEngine()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ 加入引擎词库</button>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -1398,10 +1431,7 @@
       <!-- 获客池 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">🗂️ 自动获客线索池</h3>
-            <p class="text-xs text-slate-500 mt-0.5">合格线索可一键同步进「线索初筛 & 3/7天预警」台账；客户回复后点「已回复」自动升 A 类并停止跟进</p>
-          </div>
+          <h3 class="text-sm font-bold text-slate-900">自动获客线索池</h3>
           <div class="flex flex-wrap items-center gap-2">
             <input id="acq-f-q" oninput="acqRenderPool()" placeholder="搜索公司/域名/邮箱" class="rounded-lg border border-slate-300 px-2 py-1 text-xs w-40">
             <select id="acq-f-grade" onchange="acqRenderPool()" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white">
@@ -1413,8 +1443,8 @@
             <select id="acq-f-status" onchange="acqRenderPool()" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white">
               <option value="">全部状态</option><option value="drafted">待首封</option><option value="sent">跟进中</option><option value="replied">已回复</option><option value="new">未出草稿</option><option value="rejected">已放弃</option>
             </select>
-            <button onclick="acqSyncAllToLedger()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">⇄ 合格线索同步台账</button>
-            <button onclick="acqExportCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">⬇️ 导出 CSV</button>
+            <button onclick="acqSyncAllToLedger()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">合格线索同步台账</button>
+            <button onclick="acqExportCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">导出 CSV</button>
           </div>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1431,55 +1461,47 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: 🤖 线索自动初筛 & 3/7天流转预警与周复盘 -->
+    <!-- TAB 3: 线索自动初筛 & 3/7天流转预警与周复盘 -->
     <!-- =================================================================== -->
     <section id="tab-leads" class="tab-section hidden space-y-5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs">
-          <div class="text-xs font-semibold text-slate-500">台账活跃高潜线索 (S/A/B)</div>
-          <div id="ld-stat-active" class="text-xl font-extrabold text-slate-900 mt-1">0</div>
-          <div class="text-[11px] text-slate-400">已自动剔除 D/E 无效与同行</div>
+        <div class="rb-glare bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-slate-500">台账活跃高潜 (S/A/B)</div>
+          <div id="ld-stat-active" class="text-2xl font-extrabold text-slate-900 mt-1.5 rb-mono rb-kpi-num">0</div>
         </div>
-        <div class="bg-amber-50 rounded-xl border border-amber-200 p-3.5 shadow-xs">
-          <div class="text-xs font-semibold text-amber-800">⏰ 即将满 3 天初筛 (第2-3天)</div>
-          <div id="ld-stat-day3" class="text-xl font-extrabold text-amber-900 mt-1">0</div>
-          <div class="text-[11px] text-amber-700">需立即追问规格/加 WhatsApp</div>
+        <div class="rb-glare bg-amber-50/70 rounded-xl border border-amber-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-amber-800">即将满 3 天初筛</div>
+          <div id="ld-stat-day3" class="text-2xl font-extrabold text-amber-900 mt-1.5 rb-mono rb-kpi-num">0</div>
         </div>
-        <div class="bg-red-50 rounded-xl border border-red-200 p-3.5 shadow-xs">
-          <div class="text-xs font-semibold text-red-700">🚨 即将/已超 7 天强制定级</div>
-          <div id="ld-stat-day7" class="text-xl font-extrabold text-red-800 mt-1">0</div>
-          <div class="text-[11px] text-red-600">红线预警：严禁滞留 S 类</div>
+        <div class="rb-glare bg-red-50/70 rounded-xl border border-red-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-red-700">即将/已超 7 天定级</div>
+          <div id="ld-stat-day7" class="text-2xl font-extrabold text-red-800 mt-1.5 rb-mono rb-kpi-num">0</div>
         </div>
-        <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-3.5 shadow-xs">
-          <div class="text-xs font-semibold text-emerald-800">🧹 已自动拦截 D/E 类</div>
-          <div id="ld-stat-filtered" class="text-xl font-extrabold text-emerald-900 mt-1">0</div>
-          <div class="text-[11px] text-emerald-700">货代/同行/零售小店免耗精力</div>
+        <div class="rb-glare bg-emerald-50/70 rounded-xl border border-emerald-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-emerald-800">已自动拦截 D/E 类</div>
+          <div id="ld-stat-filtered" class="text-2xl font-extrabold text-emerald-900 mt-1.5 rb-mono rb-kpi-num">0</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
           <div class="border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900">🤖 批量线索自动初筛机器人</h2>
-            <p class="text-xs text-slate-500 mt-0.5">从 OKKI 导出或粘贴名单（每行：公司名, 国家, 网址/业务简介, 录入日期），一键自动踢掉 D/E 类并入库</p>
+            <h2 class="text-base font-bold text-slate-900">批量线索初筛</h2>
           </div>
           <textarea id="ld-batch-input" rows="6" placeholder="每行一条，逗号或 Tab 分隔：&#10;Andes Mining Hardware S.A., Chile, wholesale importer of gabion wire mesh &amp; fencing, 2026-11-25&#10;FastCargo Logistics Ltd., UAE, international freight forwarder shipping, 2026-11-28&#10;Corner Mini Hardware Shop, Peru, small local retail shop, 2026-11-29" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono leading-relaxed"></textarea>
           <div class="flex flex-wrap gap-2">
-            <button onclick="batchScreenLeads()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">⚡ 一键自动初筛并加入台账</button>
-            <button onclick="fillSampleLeads()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">填入示例名单</button>
+            <button onclick="batchScreenLeads()" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">自动初筛并入账</button>
+            <button onclick="fillSampleLeads()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">填入示例</button>
           </div>
         </div>
 
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">📊 周五自动汇总：《Top 20 高价值客户与一周复盘》</h2>
-              <p class="text-xs text-slate-500 mt-0.5">自动抓取当前台账中的 A/B/S 高潜客户、逾期预警及 D/E 拦截统计</p>
-            </div>
+            <h2 class="text-base font-bold text-slate-900">周五复盘汇总</h2>
             <div class="flex flex-wrap gap-2">
-              <button onclick="generateWeeklyReview()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">🔄 生成本周复盘</button>
-              <button onclick="exportLeadsCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">⬇️ 导出台账 Excel</button>
-              <button onclick="copyElText('ld-weekly-out')" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">📋 复制周报</button>
+              <button onclick="generateWeeklyReview()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">生成本周复盘</button>
+              <button onclick="exportLeadsCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">导出台账 Excel</button>
+              <button onclick="copyElText('ld-weekly-out')" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">复制周报</button>
             </div>
           </div>
           <pre id="ld-weekly-out" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed max-h-[240px] overflow-y-auto"></pre>
@@ -1488,10 +1510,7 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">📋 S/A/B/C/D/E 线索流转监控台账（自动高亮第 3 / 7 天预警）</h3>
-            <p class="text-xs text-slate-500 mt-0.5">点击「写开发信」可直接把该客户信息一键带入开发信页面</p>
-          </div>
+          <h3 class="text-sm font-bold text-slate-900">S/A/B/C/D/E 线索流转监控台账</h3>
           <button onclick="clearLeadLedger()" class="text-xs text-slate-400 hover:text-red-600 underline">清空台账</button>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1514,13 +1533,12 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 4: ✉️ 定制开发信 & AI 询盘拆解 -->
+    <!-- TAB 4: 定制开发信 & AI 询盘拆解 -->
     <!-- =================================================================== -->
     <section id="tab-email" class="tab-section hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-base font-bold text-slate-900">✉️ 客户背调与高回复率开发信</h2>
-          <p class="text-xs text-slate-500 mt-0.5">内置四大市场打法与安加 1996 自有工厂 / TÜV 验厂 / 10 SKU 混柜背书</p>
+          <h2 class="text-base font-bold text-slate-900">客户背调与高回复率开发信</h2>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1560,9 +1578,9 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button onclick="generateColdEmail(false)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">⚡ 本地规则极速生成</button>
-          <button onclick="generateColdEmail(true)" id="btn-ai-email" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">🧠 AI 深度背调定制</button>
-          <button onclick="copyElText('em-output')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">📋 一键复制</button>
+          <button onclick="generateColdEmail(false)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">本地规则生成</button>
+          <button onclick="generateColdEmail(true)" id="btn-ai-email" class="rb-magnet px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">AI 深度背调定制</button>
+          <button onclick="copyElText('em-output')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">一键复制</button>
         </div>
 
         <pre id="em-output" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed min-h-[240px] max-h-[420px] overflow-y-auto"></pre>
@@ -1570,12 +1588,11 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-base font-bold text-slate-900">🤖 长篇英文询盘拆解 & 砍价诊断</h2>
-          <p class="text-xs text-slate-500 mt-0.5">自动换算公英制/BWG 规格、推荐配套立柱、预判 OKKI 等级并识破砍价底牌</p>
+          <h2 class="text-base font-bold text-slate-900">长篇英文询盘拆解 &amp; 砍价诊断</h2>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">粘贴客户长篇英文询盘 / 砍价邮件 / WhatsApp 聊天记录</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">粘贴客户英文询盘 / 砍价邮件 / WhatsApp 记录</label>
           <textarea id="rfq-input" rows="6" placeholder="例：Hi, we need 1x40HQ mixed order: 1/2&quot;x1/2&quot; BWG19 welded mesh 4'x100' (300 rolls)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono leading-relaxed"></textarea>
         </div>
 
@@ -1585,38 +1602,37 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button onclick="analyzeRfq()" id="btn-ai-rfq" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">🧠 启动 AI 询盘拆解与谈判反制</button>
-          <button onclick="copyElText('rfq-output')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">📋 复制分析与回复</button>
+          <button onclick="analyzeRfq()" id="btn-ai-rfq" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">启动 AI 询盘拆解</button>
+          <button onclick="copyElText('rfq-output')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">复制分析与回复</button>
         </div>
 
         <pre id="rfq-output" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed min-h-[260px] max-h-[420px] overflow-y-auto">粘贴客户英文询盘并点击分析，系统将输出规格换算、OKKI 分类预判、砍价对冲策略与英文回复草稿。</pre>
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-          <span class="text-[11px] font-semibold text-slate-500">➡️ 下一步流转：</span>
-          <button onclick="switchTab('calc')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">🧮 装柜算成本</button>
-          <button onclick="wfEmailToQuote()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">📊 去双版报价</button>
-          <button onclick="wfEmailToNeg()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">🛡️ 砍价谈判库</button>
-          <button onclick="wfEmailToOkki()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">🏷️ OKKI 定级</button>
+          <span class="text-[11px] font-semibold text-slate-500">下一步流转</span>
+          <button onclick="switchTab('calc')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">装柜算成本</button>
+          <button onclick="wfEmailToQuote()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">去双版报价</button>
+          <button onclick="wfEmailToNeg()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">砍价谈判库</button>
+          <button onclick="wfEmailToOkki()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">OKKI 定级</button>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 5: 🛡️ 砍价异议与付款条款谈判话术库 -->
+    <!-- TAB 5: 砍价异议与付款条款谈判话术库 -->
     <!-- =================================================================== -->
     <section id="tab-negotiate" class="tab-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-base font-bold text-slate-900">🛡️ 砍价异议与付款条款谈判话术库</h2>
-          <p class="text-xs text-slate-500 mt-0.5">针对 4 大高频成交拉扯场景，结合安加混柜、TÜV 验厂与足丝足锌背书一键生成高情商回复</p>
+          <h2 class="text-base font-bold text-slate-900">砍价异议与付款条款谈判话术库</h2>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">1. 选择客户异议场景</label>
           <select id="neg-scene" onchange="renderNegotiation()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
-            <option value="price">💰 嫌价格贵 / 拿同行低价压价 5%~10%</option>
-            <option value="payment">💳 要求 OA 60天账期 / 远期 LC（拒付定金）</option>
-            <option value="sample">📦 要求免费寄样并让我方承担国际快递费</option>
-            <option value="leadtime">⏱️ 嫌 20–30 天交期太长，要求加急</option>
+            <option value="price">嫌价格贵 / 同行低价压价 5%~10%</option>
+            <option value="payment">要求 OA 60天账期 / 远期 LC（拒付定金）</option>
+            <option value="sample">要求免费寄样并承担国际快递费</option>
+            <option value="leadtime">嫌 20–30 天交期太长，要求加急</option>
           </select>
         </div>
 
@@ -1637,16 +1653,15 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button onclick="renderNegotiation()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">⚡ 本地高情商模板</button>
-          <button onclick="generateAiNegotiation()" id="btn-ai-neg" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">🧠 AI 针对性改写</button>
-          <button onclick="copyElText('neg-output')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">📋 复制回复</button>
+          <button onclick="renderNegotiation()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">生成高情商模板</button>
+          <button onclick="generateAiNegotiation()" id="btn-ai-neg" class="rb-magnet px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">AI 针对性改写</button>
+          <button onclick="copyElText('neg-output')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">复制回复</button>
         </div>
       </div>
 
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
         <div class="border-b border-slate-100 pb-3">
-          <h3 class="text-sm font-bold text-slate-900">谈判底牌拆解 & 高情商英文回复</h3>
-          <p class="text-xs text-slate-500 mt-0.5">既守住安加毛利与收款底线，又给足客户台阶与价值感</p>
+          <h3 class="text-sm font-bold text-slate-900">谈判底牌拆解 &amp; 高情商英文回复</h3>
         </div>
         <div id="neg-strategy" class="rounded-xl p-3 text-xs font-medium bg-blue-50 text-blue-900 border border-blue-200 leading-relaxed"></div>
         <pre id="neg-output" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed min-h-[280px] max-h-[440px] overflow-y-auto"></pre>
@@ -1654,15 +1669,12 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 6: 🏷️ OKKI 线索定级助手 -->
+    <!-- TAB 6: OKKI 线索定级助手 -->
     <!-- =================================================================== -->
     <section id="tab-okki" class="tab-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">🏷️ OKKI 线索流转与红线拦截器</h2>
-            <p class="text-xs text-slate-500 mt-0.5">严格执行 S → 第3天初筛 → 第7天强制转 A/B/C/D/E 铁律</p>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">OKKI 线索流转与红线拦截器</h2>
           <span class="text-[11px] bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full font-semibold">严禁第7天滞留S类</span>
         </div>
 
@@ -1725,13 +1737,12 @@
           <input type="text" id="okki-signal" placeholder="例：官网展示多个围栏工程案例，已发定制邮件并加WhatsApp" oninput="generateOkki()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
         </div>
 
-        <button onclick="copyElText('okki-output')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">📋 复制标准 OKKI 跟进记录卡片</button>
+        <button onclick="copyElText('okki-output')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">复制 OKKI 跟进记录卡片</button>
       </div>
 
       <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-base font-bold text-slate-900">定级判定结果 & 红线自检</h2>
-          <p class="text-xs text-slate-500 mt-0.5">直接粘贴至 OKKI CRM 客户跟进记录</p>
+          <h2 class="text-base font-bold text-slate-900">定级判定结果 &amp; 红线自检</h2>
         </div>
         <div id="okki-alert" class="rounded-xl p-3 text-xs font-medium border"></div>
         <pre id="okki-output" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed min-h-[260px]"></pre>
@@ -1739,14 +1750,13 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 7: 🧾 正式英文 PI / 报价单 (PDF + Excel) -->
+    <!-- TAB 7: 正式英文 PI / 报价单 (PDF + Excel) -->
     <!-- =================================================================== -->
     <section id="tab-pi" class="tab-section hidden">
       <div id="pi-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div id="pi-form-col" class="md:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4 no-print">
           <div class="border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900">🧾 正式英文 PI / 报价单录入</h2>
-            <p class="text-xs text-slate-500 mt-0.5">右侧实时预览，支持一键导出规范 Excel (.xls) 或打印/另存 PDF</p>
+            <h2 class="text-base font-bold text-slate-900">正式英文 PI / 报价单录入</h2>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -1817,10 +1827,10 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button onclick="exportPiExcel()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">📊 一键导出规范 Excel (.xls)</button>
-            <button onclick="window.print()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-colors">🖨️ 打印 / 导出 PDF</button>
+            <button onclick="exportPiExcel()" class="rb-magnet w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">导出规范 Excel (.xls)</button>
+            <button onclick="window.print()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-colors">打印 / 导出 PDF</button>
           </div>
-          <button onclick="sendPiToDocs()" class="w-full py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold transition-colors">🔍 一键带入出货四单核对器 (PI → CI/PL/BL)</button>
+          <button onclick="sendPiToDocs()" class="w-full py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold transition-colors">一键带入出货四单核对器</button>
         </div>
 
         <div id="pi-preview-col" class="md:col-span-7">
@@ -1888,17 +1898,14 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 8: 🔍 出货单据交叉自动核对器 -->
+    <!-- TAB 8: 出货单据交叉自动核对器 -->
     <!-- =================================================================== -->
     <section id="tab-docs" class="tab-section hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">🔍 出货四单交叉自动核对器 (PI / CI / PL / 提单草稿 B/L)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">自动比对 HS 编码 (7314/7313/7217)、总件数/箱数、毛净重、金额与唛头</p>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">出货四单交叉核对器 (PI / CI / PL / B/L)</h2>
           <div class="flex flex-wrap gap-2">
-            <button onclick="runDocCrossCheck()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">⚡ 立即交叉核对</button>
+            <button onclick="runDocCrossCheck()" class="rb-magnet px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">立即交叉核对</button>
             <button onclick="fillDocDemoMismatch()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">模拟异常测试</button>
           </div>
         </div>
@@ -1967,11 +1974,8 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">🧠 进阶：粘贴四单原始文本，让 AI 逐字查错 (可选)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">支持直接粘贴 PI / CI / PL / 提单草稿全文</p>
-          </div>
-          <button onclick="runAiDocAudit()" id="btn-ai-doc" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">🧠 启动 AI 全文审单</button>
+          <h3 class="text-sm font-bold text-slate-900">粘贴四单原始文本，AI 逐字查错</h3>
+          <button onclick="runAiDocAudit()" id="btn-ai-doc" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">启动 AI 全文审单</button>
         </div>
         <textarea id="dc-raw-text" rows="4" placeholder="把 PI、CI、PL、提单草稿的文字内容直接粘贴到这里..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"></textarea>
         <pre id="dc-ai-out" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed"></pre>
@@ -1979,16 +1983,13 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 9: 📋 12项标准日报 -->
+    <!-- TAB 9: 12项标准日报 -->
     <!-- =================================================================== -->
     <section id="tab-report" class="tab-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
         <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">📋 安加 12 项标准外贸日报</h2>
-            <p class="text-xs text-slate-500 mt-0.5">输入内容自动保存至本地缓存，下班前一键复制提交</p>
-          </div>
-          <div class="flex items-center gap-3"><button onclick="fillReportFromAcq()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">⚡ 自动抓取今日获客数据</button><button onclick="resetReport()" class="text-xs text-slate-400 hover:text-red-600 underline">清空重置</button></div>
+          <h2 class="text-base font-bold text-slate-900">12 项标准外贸日报</h2>
+          <div class="flex items-center gap-3"><button onclick="fillReportFromAcq()" class="rb-magnet px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">自动抓取今日获客数据</button><button onclick="resetReport()" class="text-xs text-slate-400 hover:text-red-600 underline">清空重置</button></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2058,7 +2059,7 @@
         <div>
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
             <h3 class="text-sm font-bold text-slate-900">日报规范排版预览</h3>
-            <button onclick="copyElText('rp-output')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">📋 一键复制日报</button>
+            <button onclick="copyElText('rp-output')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">一键复制日报</button>
           </div>
           <pre id="rp-output" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed max-h-[480px] overflow-y-auto"></pre>
         </div>
@@ -2066,13 +2067,12 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 10: 📚 2026产品参数速查 -->
+    <!-- TAB 10: 2026产品参数速查 -->
     <!-- =================================================================== -->
     <section id="tab-catalog" class="tab-section hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
         <div class="border-b border-slate-100 pb-3 mb-4">
-          <h2 class="text-base font-bold text-slate-900">⚡ 实时公英制与 BWG 线号换算器</h2>
-          <p class="text-xs text-slate-500 mt-0.5">收到欧美客户英制询盘（如 1/2" BWG19, 3'x100'）秒转工厂公制毫米</p>
+          <h2 class="text-base font-bold text-slate-900">实时公英制与 BWG 线号换算器</h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
@@ -2099,10 +2099,7 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">📚 《ANJIA CATALOG 2026》全系产品规格与立柱配套表</h2>
-            <p class="text-xs text-slate-500 mt-0.5">主 HS Code: 7314（补充 7313 刺绳 / 7217 铁丝） | MIC TÜV 验厂 · ISO9001/14001</p>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">ANJIA CATALOG 2026 产品规格与立柱配套表</h2>
           <input type="text" id="cat-search" placeholder="输入关键词搜索 (如 358、石笼、立柱、窗纱)..." oninput="filterCatalog()" class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-blue-500" />
         </div>
 
@@ -2124,8 +2121,8 @@
 
       </main>
 
-      <footer class="border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        HEBEI CONQUER HARDWARE WIRE MESH CO.,LTD · ANJIA GROUP · 安加外贸全能工作台 Pro
+      <footer class="border-t border-slate-200 py-4 text-center text-xs text-slate-500 rb-mono">
+        佳佳百宝袋 · HEBEI CONQUER HARDWARE WIRE MESH CO.,LTD · ANJIA GROUP
       </footer>
     </div>
   </div>
@@ -2201,12 +2198,201 @@
       { name: "6 大配套立柱选型表 (Fence Posts)", spec: "方柱(50x50/60x60/80x80) · 圆柱(48/60) · 桃型柱(50x70/70x100) · Bekaclip · T/Y柱", mat: "热镀锌或静电喷涂", note: "方柱配平/方卡；圆柱配圆卡；桃型柱免卡扣防拆最强；Bekaclip与T/Y柱专配卷网" }
     ];
 
+    // =========================================================================
+    // React Bits + GSAP 动效工具集 (纯原生零构建实现 + 离线/减动效降级)
+    // =========================================================================
+    function hasGsap() {
+      if (typeof window.gsap === 'undefined') return false;
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      } catch (e) {}
+      return true;
+    }
+
+    function rbCountUp(elOrId, targetVal, fmtFn) {
+      const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+      if (!el) return;
+      const num = Number(targetVal) || 0;
+      const format = fmtFn || (v => String(Math.round(v)));
+      const prevRaw = el.dataset.rbVal;
+      const alreadyInit = el.dataset.rbInit === '1';
+      if (alreadyInit && prevRaw === String(num)) {
+        el.textContent = format(num);
+        return;
+      }
+      const start = alreadyInit ? (parseFloat(prevRaw) || 0) : 0;
+      el.dataset.rbVal = String(num);
+      el.dataset.rbInit = '1';
+      if (!hasGsap() || Math.abs(num - start) < 1e-6) {
+        el.textContent = format(num);
+        return;
+      }
+      if (el._rbCountTween) { try { el._rbCountTween.kill(); } catch (e) {} }
+      const obj = { v: start };
+      el._rbCountTween = gsap.to(obj, {
+        v: num,
+        duration: 0.55,
+        ease: 'power2.out',
+        onUpdate: () => { el.textContent = format(obj.v); },
+        onComplete: () => { el.textContent = format(num); }
+      });
+    }
+
+    function rbAnimateList(containerSel) {
+      const container = typeof containerSel === 'string' ? document.querySelector(containerSel) : containerSel;
+      if (!container || !hasGsap()) return;
+      const items = Array.from(container.children).slice(0, 14);
+      if (!items.length) return;
+      gsap.killTweensOf(items);
+      gsap.fromTo(
+        items,
+        { y: 8, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.28, stagger: 0.035, ease: 'power2.out', clearProps: 'transform,opacity', overwrite: 'auto' }
+      );
+    }
+
+    function rbClickSpark(evOrEl) {
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      } catch (e) {}
+      let x = window.innerWidth / 2;
+      let y = window.innerHeight / 2;
+      const ev = (evOrEl && typeof evOrEl.clientX === 'number') ? evOrEl : window.event;
+      if (ev && typeof ev.clientX === 'number' && (ev.clientX > 0 || ev.clientY > 0)) {
+        x = ev.clientX;
+        y = ev.clientY;
+      } else if (evOrEl && typeof evOrEl.getBoundingClientRect === 'function') {
+        const r = evOrEl.getBoundingClientRect();
+        x = r.left + r.width / 2;
+        y = r.top + r.height / 2;
+      } else if (ev && ev.currentTarget && typeof ev.currentTarget.getBoundingClientRect === 'function') {
+        const r = ev.currentTarget.getBoundingClientRect();
+        x = r.left + r.width / 2;
+        y = r.top + r.height / 2;
+      }
+      let layer = document.getElementById('rb-spark-layer');
+      if (!layer) {
+        layer = document.createElement('div');
+        layer.id = 'rb-spark-layer';
+        layer.className = 'rb-spark-layer';
+        document.body.appendChild(layer);
+      }
+      const colors = ['#8f5f24', '#FF4301', '#3b3025', '#d97706'];
+      const count = 10;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'rb-spark-dot';
+        dot.style.left = `${x - 2.5}px`;
+        dot.style.top = `${y - 2.5}px`;
+        dot.style.backgroundColor = colors[i % colors.length];
+        layer.appendChild(dot);
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const dist = 26 + Math.random() * 18;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        if (hasGsap()) {
+          gsap.fromTo(
+            dot,
+            { x: 0, y: 0, scale: 1, opacity: 1 },
+            {
+              x: tx,
+              y: ty,
+              scale: 0.15,
+              opacity: 0,
+              duration: 0.44,
+              ease: 'power2.out',
+              onComplete: () => dot.remove()
+            }
+          );
+        } else {
+          dot.style.transition = 'transform 0.38s ease-out, opacity 0.38s ease-out';
+          requestAnimationFrame(() => {
+            dot.style.transform = `translate(${tx}px, ${ty}px) scale(0.2)`;
+            dot.style.opacity = '0';
+          });
+          setTimeout(() => dot.remove(), 400);
+        }
+      }
+    }
+
+    function moveSidebarGooey(btn, instant = false) {
+      const nav = document.getElementById('app-nav');
+      const gooey = document.getElementById('sidebar-gooey-pill');
+      const target = btn || (nav ? nav.querySelector('.sidebar-item-active') : null);
+      if (!nav || !gooey || !target) return;
+      const y = target.offsetTop;
+      const h = target.offsetHeight || 34;
+      if (h <= 0) return;
+      nav.classList.add('sidebar-nav-ready');
+      if (instant || !hasGsap()) {
+        gooey.style.transform = `translateY(${y}px)`;
+        gooey.style.height = `${h}px`;
+        gooey.style.opacity = '1';
+      } else {
+        gsap.to(gooey, { y, height: h, opacity: 1, duration: 0.34, ease: 'back.out(1.2)', overwrite: 'auto' });
+      }
+    }
+
+    function initFlowingGooeySidebar() {
+      const nav = document.getElementById('app-nav');
+      const hoverPill = document.getElementById('sidebar-hover-pill');
+      if (!nav || nav.dataset.rbBound) return;
+      nav.dataset.rbBound = '1';
+      const items = nav.querySelectorAll('.sidebar-item');
+      items.forEach(item => {
+        const showHover = () => {
+          if (!hoverPill) return;
+          const y = item.offsetTop;
+          const h = item.offsetHeight || 34;
+          if (hasGsap()) {
+            gsap.to(hoverPill, { y, height: h, opacity: 1, duration: 0.18, ease: 'power2.out', overwrite: 'auto' });
+          } else {
+            hoverPill.style.transform = `translateY(${y}px)`;
+            hoverPill.style.height = `${h}px`;
+            hoverPill.style.opacity = '1';
+          }
+        };
+        item.addEventListener('mouseenter', showHover);
+        item.addEventListener('focus', showHover);
+      });
+      nav.addEventListener('mouseleave', () => {
+        if (!hoverPill) return;
+        if (hasGsap()) gsap.to(hoverPill, { opacity: 0, duration: 0.16, overwrite: 'auto' });
+        else hoverPill.style.opacity = '0';
+      });
+      moveSidebarGooey(null, true);
+      window.addEventListener('resize', () => moveSidebarGooey(null, true));
+    }
+
+    function initGlareAndMagnet() {
+      try {
+        if (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      } catch (e) {}
+      document.querySelectorAll('.rb-magnet').forEach(btn => {
+        if (btn.dataset.rbMagBound) return;
+        btn.dataset.rbMagBound = '1';
+        btn.addEventListener('mousemove', e => {
+          if (btn.disabled) return;
+          const r = btn.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const dx = Math.max(-5, Math.min(5, ((e.clientX - r.left) / r.width - 0.5) * 10));
+          const dy = Math.max(-5, Math.min(5, ((e.clientY - r.top) / r.height - 0.5) * 10));
+          if (hasGsap()) gsap.to(btn, { x: dx, y: dy, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+          else btn.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (hasGsap()) gsap.to(btn, { x: 0, y: 0, duration: 0.42, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' });
+          else btn.style.transform = '';
+        });
+      });
+    }
+
     let toastTimer = null;
     function showToast(msg, isError = false) {
       const container = document.getElementById('toast-container');
       const icon = document.getElementById('toast-icon');
       const text = document.getElementById('toast-msg');
-      icon.textContent = isError ? '⚠️' : '✓';
+      icon.textContent = isError ? '!' : '✓';
       icon.className = isError ? 'text-amber-700 font-bold' : 'text-emerald-700 font-bold';
       text.textContent = msg;
       container.classList.remove('hidden');
@@ -2267,6 +2453,7 @@
       if (navBtn) {
         navBtn.classList.add('sidebar-item-active');
         try { navBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        moveSidebarGooey(navBtn, false);
       }
       const meta = TAB_META[tabKey];
       if (meta) {
@@ -2370,8 +2557,8 @@
 
       const compMargin = totUsd > 0 ? (totProfit / (totUsd * rate)) * 100 : 0;
       document.getElementById('dq-kpi-wt').textContent = `${totQty.toLocaleString()} / ${totWt.toLocaleString(undefined, {maximumFractionDigits:2})} kg`;
-      document.getElementById('dq-kpi-usd').textContent = `$${totUsd.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
-      document.getElementById('dq-kpi-cost').textContent = `¥${totCost.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+      rbCountUp('dq-kpi-usd', totUsd, v => `$${v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`);
+      rbCountUp('dq-kpi-cost', totCost, v => `¥${v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`);
       document.getElementById('dq-kpi-profit').textContent = `¥${totProfit.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})} (${compMargin.toFixed(1)}%)`;
     }
 
@@ -2535,13 +2722,16 @@
     function updateAiPill() {
       const cfg = getAiConfig();
       const pill = document.getElementById('ai-status-pill');
+      const dot = document.getElementById('ai-status-dot');
       const txt = document.getElementById('ai-status-text');
       if (cfg.apiKey) {
-        pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100";
-        txt.textContent = `🟢 AI 深度思考已激活 (${cfg.model})`;
+        pill.className = "rb-magnet inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100";
+        if (dot) dot.className = "rb-status-dot bg-emerald-500";
+        txt.textContent = `AI 已激活 (${cfg.model})`;
       } else {
-        pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100";
-        txt.textContent = "🟡 本地规则模式 (点此配置 AI)";
+        pill.className = "rb-magnet inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100";
+        if (dot) dot.className = "rb-status-dot bg-amber-500";
+        txt.textContent = "本地规则模式";
       }
     }
 
@@ -2568,6 +2758,7 @@
       safeSet('anjia_gemini_base', base);
       updateAiPill();
       toggleAiModal(false);
+      rbClickSpark(document.getElementById('ai-status-pill'));
       showToast(key ? `AI 引擎已激活 (${model})` : '已切换回本地规则模式');
     }
 
@@ -2624,10 +2815,10 @@
       const label = cat === 'wire' ? '铁丝/不锈钢丝类(无退税)' : '钉子/丝网类(有退税)';
       if (marginPct < min) {
         el.className = "rounded-xl p-3 text-xs font-semibold border bg-red-50 text-red-700 border-red-200";
-        el.textContent = `❌ 【毛利红线警告】${label} 最低要求 ≥${min}%，当前仅 ${marginPct}%，请调高毛利率！`;
+        el.textContent = `【毛利红线警告】${label} 最低要求 ≥${min}%，当前仅 ${marginPct}%，请调高毛利率`;
       } else {
         el.className = "rounded-xl p-3 text-xs font-medium border bg-emerald-50 text-emerald-800 border-emerald-200";
-        el.textContent = `✅ 毛利率合规（${label} 底线 ≥${min}%，当前 ${marginPct}%）`;
+        el.textContent = `✓ 毛利率合规（${label} 底线 ≥${min}%，当前 ${marginPct}%）`;
       }
     }
 
@@ -2678,10 +2869,10 @@
       if (totTonsByVol > c.maxTons) {
         actualQty = Math.floor((c.maxTons * 1000) / unitKg);
         wAlert.className = "rounded-xl p-3 text-xs font-semibold border bg-amber-50 text-amber-800 border-amber-200";
-        wAlert.textContent = `⚠️ 【触发限重保护】按体积可装 ${volQty} 卷(总重 ${totTonsByVol.toFixed(2)}T > 限重 ${c.maxTons}T)，已自动修正为 ${actualQty} 卷！`;
+        wAlert.textContent = `【限重保护】按体积可装 ${volQty} 卷(总重 ${totTonsByVol.toFixed(2)}T > 限重 ${c.maxTons}T)，已修正为 ${actualQty} 卷`;
       } else {
         wAlert.className = "rounded-xl p-3 text-xs font-medium border bg-blue-50 text-blue-800 border-blue-200";
-        wAlert.textContent = `✅ 未超重：按体积满装 ${volQty} 卷（总重 ${totTonsByVol.toFixed(2)}T ≤ 限重 ${c.maxTons}T）`;
+        wAlert.textContent = `✓ 未超重：按体积满装 ${volQty} 卷（总重 ${totTonsByVol.toFixed(2)}T ≤ 限重 ${c.maxTons}T）`;
       }
 
       let fob = (cost / (1 - marginPct / 100) + c.fee / actualQty) / rate;
@@ -2756,10 +2947,10 @@
       const alertEl = document.getElementById('mix-alert');
       if (totCbm > c.cbm || totTons > c.maxTons) {
         alertEl.className = "rounded-xl p-3 text-xs font-semibold border bg-red-50 text-red-700 border-red-200";
-        alertEl.textContent = `❌ 【超限警告】当前混装总体积或总重量已超出 ${c.name} 承载上限，请调减数量！`;
+        alertEl.textContent = `【超限警告】当前混装总体积或总重量已超出 ${c.name} 承载上限，请调减数量`;
       } else if (marginWarn) {
         alertEl.className = "rounded-xl p-3 text-xs font-semibold border bg-amber-50 text-amber-800 border-amber-200";
-        alertEl.textContent = `⚠️ 【毛利提醒】列表中存在低于底线（丝类≥4%，丝网≥5%）的 SKU，请核查！`;
+        alertEl.textContent = `【毛利提醒】列表中存在低于底线（丝类≥4%，丝网≥5%）的 SKU，请核查`;
       } else { alertEl.className = "hidden"; }
 
       mixItems.forEach((it, idx) => {
@@ -2927,8 +3118,8 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
         let badge = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-600">已定级</span>';
         if (ld.grade === 'S') {
           activeCnt++;
-          if (age >= 6) { day7Cnt++; badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">🚨 第${age}天 · 须立即转出S类</span>`; }
-          else if (age >= 2) { day3Cnt++; badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">⏰ 第${age}天 · 初筛/追问窗口</span>`; }
+          if (age >= 6) { day7Cnt++; badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">第${age}天 · 须立即转出S类</span>`; }
+          else if (age >= 2) { day3Cnt++; badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">第${age}天 · 初筛窗口</span>`; }
           else { badge = `<span class="px-2 py-0.5 rounded-full text-[11px] bg-blue-50 text-blue-700">第${age}天 · 正常跟进</span>`; }
         } else if (ld.grade === 'A' || ld.grade === 'B') { activeCnt++; badge = `<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-50 text-emerald-700">重点推进中 (${ld.grade}类)</span>`; }
         else if (ld.grade === 'D' || ld.grade === 'E') { filtCnt++; badge = `<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-500">已踢除 (${ld.grade}类)</span>`; }
@@ -2960,10 +3151,10 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
         `;
         tbody.appendChild(tr);
       });
-      document.getElementById('ld-stat-active').textContent = activeCnt;
-      document.getElementById('ld-stat-day3').textContent = day3Cnt;
-      document.getElementById('ld-stat-day7').textContent = day7Cnt;
-      document.getElementById('ld-stat-filtered').textContent = filtCnt;
+      rbCountUp('ld-stat-active', activeCnt);
+      rbCountUp('ld-stat-day3', day3Cnt);
+      rbCountUp('ld-stat-day7', day7Cnt);
+      rbCountUp('ld-stat-filtered', filtCnt);
       if (typeof wfRefresh === 'function') wfRefresh();
     }
 
@@ -3021,7 +3212,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
 客户信息：市场=${angles[market]}，角色=${role}，客户=${client}，拟推产品=${product}，官网/背景=${bg || '按该市场典型痛点切入'}。
 请输出：1.中文背调切入逻辑；2.100词以内高回复英文开发信（含2个标题，严禁We are a leading manufacturer套话）；3.WhatsApp破冰首句；4.第3天追问规格话术。`;
         try { out.textContent = await callGemini(prompt); showToast('AI 深度定制开发信已生成'); }
-        catch (e) { out.textContent = `❌ AI 调用失败 (${e.message})，请检查网络、模型版本或 API Key。`; }
+        catch (e) { out.textContent = `AI 调用失败 (${e.message})，请检查网络、模型版本或 API Key。`; }
         finally { btn.disabled = false; }
         return;
       }
@@ -3050,12 +3241,12 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const out = document.getElementById('rfq-output');
       if (!rfq) { showToast('请先粘贴客户的英文询盘内容', true); return; }
       const cfg = getAiConfig();
-      if (!cfg.apiKey) { out.textContent = "💡 提示：请先点击页面右上角填入免费的 Gemini API Key 以启用 AI 询盘拆解。"; toggleAiModal(true); return; }
+      if (!cfg.apiKey) { out.textContent = "请先点击右上角填入 Gemini API Key 以启用 AI 询盘拆解。"; toggleAiModal(true); return; }
       const btn = document.getElementById('btn-ai-rfq');
-      btn.disabled = true; out.textContent = "⏳ 正在调用 Gemini AI 拆解公英制规格、匹配立柱并诊断砍价意图...";
+      btn.disabled = true; out.textContent = "正在调用 Gemini AI 拆解公英制规格、匹配立柱并诊断砍价意图...";
       const prompt = `你是安加集团（ANJIA GROUP）外贸总监。结合《ANJIA CATALOG 2026》与《OKKI A/B/C/D分类标准》深度分析以下询盘：\n【客户原文】：${rfq}\n【我方底线】：${note || '30% T/T定金，70%见提单复印件；铁丝毛利≥4%，丝网毛利≥5%'}\n请严格分 4 点输出：1.公英制与BWG规格换算及配套立柱推荐；2.OKKI分类预判及理由；3.砍价/账期底牌识破与价值对冲策略；4.高情商英文反制回复草稿。`;
       try { out.textContent = await callGemini(prompt); showToast('AI 询盘拆解完成'); }
-      catch (e) { out.textContent = `❌ AI 拆解失败 (${e.message})`; }
+      catch (e) { out.textContent = `AI 拆解失败 (${e.message})`; }
       finally { btn.disabled = false; }
     }
 
@@ -3068,19 +3259,19 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const prod = document.getElementById('neg-prod').value.trim() || 'your wire mesh order';
       const bank = {
         price: {
-          strategy: "🎯 对冲策略：不直接打价格战，拆解“丝径负公差 + 上锌量克重 + 10 SKU 混柜省海运费”的隐性差价，并用 TÜV 验厂与出货称重实拍建立信任。",
+          strategy: "对冲策略：不直接打价格战，拆解“丝径负公差 + 上锌量克重 + 10 SKU 混柜省海运费”的隐性差价，并用 TÜV 验厂与出货称重实拍建立信任。",
           reply: `Subject: Quality breakdown & container-loading savings for ${prod}\n\nHi ${client},\n\nThank you for your transparent feedback on pricing. In the wire mesh industry, a 5%–8% price gap almost always comes from thinner wire tolerance or lower zinc coating weight, which causes early rusting after arrival.\n\nAs a TÜV-audited factory since 1996 (ANJIA GROUP), we guarantee full wire gauge, Mill Test Certificates (MTC), and pre-shipment weighing photos. To help lower your landed cost without sacrificing quality, we can optimize mixed-container loading (up to 10 SKUs in one 40HQ) and offer a 1.5% volume rebate on your confirmed full-container order.\n\nCould you share the target landed price you need to stay competitive? Let's work out the best loading plan together.\n\nBest regards,\n[Your Name] | ANJIA GROUP`
         },
         payment: {
-          strategy: "🎯 对冲策略：守住首单 30% T/T 定金 + 70% 见提单底线，用“后续老客评估中信保/LC”给足长期合作空间。",
+          strategy: "对冲策略：守住首单 30% T/T 定金 + 70% 见提单底线，用“后续老客评估中信保/LC”给足长期合作空间。",
           reply: `Subject: Flexible payment roadmap for our first cooperation (${prod})\n\nHi ${client},\n\nWe understand the importance of cash flow for your local distribution. For first-time orders, our policy requires 30% T/T deposit to lock in steel wire pricing and start production, with the 70% balance against copy of B/L (plus pre-shipment inspection photos & MTC).\n\nOnce we complete 2–3 smooth shipments together, our finance team can apply for SINOSURE credit coverage or discuss partial L/C terms. We also welcome SGS/BV inspection or a live video factory walkthrough before loading. Shall we issue the PI under 30/70 T/T to reserve your production slot?\n\nBest regards,\n[Your Name] | ANJIA GROUP`
         },
         sample: {
-          strategy: "🎯 对冲策略：样品免费以示诚意，快递费坚持到付或预付后在首单货款中 100% 扣回。",
+          strategy: "对冲策略：样品免费以示诚意，快递费坚持到付或预付后在首单货款中 100% 扣回。",
           reply: `Subject: Free quality samples ready for dispatch (${prod})\n\nHi ${client},\n\nWe would be glad to send you free cut samples of ${prod} to verify our wire gauge, welding strength, and zinc finish. Per company policy, samples are free while international courier freight is covered by the buyer (collect account or prepaid), and 100% of the courier fee will be deducted from your first commercial order.\n\nPlease share your courier account or shipping address & phone number, and we will dispatch within 48 hours.\n\nBest regards,\n[Your Name] | ANJIA GROUP`
         },
         leadtime: {
-          strategy: "🎯 对冲策略：解释工艺周期保障防腐品质，给出常规规格加急排产或分批装柜的务实解法。",
+          strategy: "对冲策略：解释工艺周期保障防腐品质，给出常规规格加急排产或分批装柜的务实解法。",
           reply: `Subject: Priority production schedule for ${prod}\n\nHi ${client},\n\nI understand you need stock urgently. Our standard 20–25 day lead time ensures full hot-dip galvanizing / powder curing and thorough QC. If we confirm the deposit this week, we can prioritize standard specs on our fast-track line (~15–18 days) or split the shipment so your most urgent SKUs arrive first.\n\nWhich items are most urgent on your side? I will lock in the earliest production line today.\n\nBest regards,\n[Your Name] | ANJIA GROUP`
         }
       };
@@ -3097,9 +3288,9 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const detail = document.getElementById('neg-detail').value.trim();
       const out = document.getElementById('neg-output');
       const btn = document.getElementById('btn-ai-neg');
-      btn.disabled = true; out.textContent = '⏳ 正在调用 Gemini AI 生成针对性反制回复...';
+      btn.disabled = true; out.textContent = '正在调用 Gemini AI 生成针对性反制回复...';
       try { out.textContent = await callGemini(`你是安加集团外贸谈判总监。场景：${sceneLabel}；客户：${client}；订单：${prod}；客户原话：${detail || '按该场景强硬施压处理'}。请输出中文谈判拆解 + 150词内高情商英文回复邮件。`); showToast('AI 针对性谈判回复已生成'); }
-      catch (e) { out.textContent = `❌ AI 调用失败 (${e.message})`; }
+      catch (e) { out.textContent = `AI 调用失败 (${e.message})`; }
       finally { btn.disabled = false; }
     }
 
@@ -3120,12 +3311,12 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const d3 = fmt(3), d7 = fmt(7);
       let crmClass = "S类-新线索/待定级", nextStep = `完成首轮触达，${d3}初筛，${d7}强制定级。`;
       const alertEl = document.getElementById('okki-alert');
-      if (type === 'service') { crmClass = "E类-服务商资源池"; nextStep = "非买家资源，直接归入 E 类资源池封存。"; alertEl.className = "rounded-xl p-3 text-xs font-semibold border bg-red-50 text-red-700 border-red-200"; alertEl.textContent = "🛑 【红线拦截】货代、供应商、同行直接标 E 类！"; }
-      else if (type === 'retail' || stage === 'd') { crmClass = "D类-无效待放弃客户"; nextStep = "及时释放标 D 类封存。"; alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-amber-50 text-amber-800 border-amber-200"; alertEl.textContent = "⚠️ 微小零售门店或无效线索，已归入 D 类释放。"; }
-      else if (stage === 'a') { crmClass = "A类候选-待主管确认"; nextStep = "立即核算 FOB/CNF 报价并提交主管确认转正式 A 类。"; alertEl.className = "rounded-xl p-3 text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200"; alertEl.textContent = "🌟 整柜/吨级明确需求！须录入【A类候选】由主管确认。"; }
-      else if (stage === 'b') { crmClass = "B类-重点潜力客户"; nextStep = "针对价格/运费/寄样/验厂卡点专项突破。"; alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-emerald-50 text-emerald-800 border-emerald-200"; alertEl.textContent = "✅ 意向明确但存在商务卡点，归入 B 类重点跟进。"; }
-      else if (stage === 'c') { crmClass = "C类-长线跟进客户"; nextStep = "发送 2026 目录做长线培育，每 30 天例行激活。"; alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-blue-50 text-blue-800 border-blue-200"; alertEl.textContent = "ℹ️ 第 7 天到期且无明确推进信号，已强制转入 C 类。"; }
-      else { alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-blue-50 text-blue-800 border-blue-200"; alertEl.textContent = `📅 已自动计算第 3 天初筛日 (${d3}) 与第 7 天强制定级截止日 (${d7})。`; if (stage === 'day3') nextStep = `第3天初筛暂留 S 类：发规格追问话术 + 补 WhatsApp，预约 ${d7} 强制定级。`; }
+      if (type === 'service') { crmClass = "E类-服务商资源池"; nextStep = "非买家资源，直接归入 E 类资源池封存。"; alertEl.className = "rounded-xl p-3 text-xs font-semibold border bg-red-50 text-red-700 border-red-200"; alertEl.textContent = "【红线拦截】货代、供应商、同行直接标 E 类"; }
+      else if (type === 'retail' || stage === 'd') { crmClass = "D类-无效待放弃客户"; nextStep = "及时释放标 D 类封存。"; alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-amber-50 text-amber-800 border-amber-200"; alertEl.textContent = "微小零售门店或无效线索，已归入 D 类释放。"; }
+      else if (stage === 'a') { crmClass = "A类候选-待主管确认"; nextStep = "立即核算 FOB/CNF 报价并提交主管确认转正式 A 类。"; alertEl.className = "rounded-xl p-3 text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200"; alertEl.textContent = "整柜/吨级明确需求，录入【A类候选】由主管确认。"; }
+      else if (stage === 'b') { crmClass = "B类-重点潜力客户"; nextStep = "针对价格/运费/寄样/验厂卡点专项突破。"; alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-emerald-50 text-emerald-800 border-emerald-200"; alertEl.textContent = "✓ 意向明确但存在商务卡点，归入 B 类重点跟进。"; }
+      else if (stage === 'c') { crmClass = "C类-长线跟进客户"; nextStep = "发送 2026 目录做长线培育，每 30 天例行激活。"; alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-blue-50 text-blue-800 border-blue-200"; alertEl.textContent = "第 7 天到期且无明确推进信号，已强制转入 C 类。"; }
+      else { alertEl.className = "rounded-xl p-3 text-xs font-medium border bg-blue-50 text-blue-800 border-blue-200"; alertEl.textContent = `已自动计算第 3 天初筛日 (${d3}) 与第 7 天强制定级截止日 (${d7})。`; if (stage === 'day3') nextStep = `第3天初筛暂留 S 类：发规格追问话术 + 补 WhatsApp，预约 ${d7} 强制定级。`; }
       const typeLabel = type === 'service' ? '货代/供应商/同行' : (type === 'retail' ? '微小零售商' : '进口商/批发商/工程商');
       document.getElementById('okki-output').textContent = `【OKKI CRM 标准跟进与定级卡片】\n• 客户名称：${comp}\n• CRM 分类：【${crmClass}】\n• 标准标签：#${source} #${market} #${prod} #${typeLabel}\n• 关键节点：录入 ${dStr} | 第3天初筛 ${d3} | 第7天强制定级 ${d7}\n----------------------------------------\n1. 为何录入 & 采购信号：${signal}\n2. 客户属性判断：${typeLabel}\n3. 最匹配安加产品：${prod}\n4. 当前分类依据：${crmClass}\n5. 下一步行动计划：${nextStep}`;
     }
@@ -3235,15 +3426,15 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
 
       const errCount = checks.filter(c => !c.ok).length;
       const banner = document.getElementById('dc-summary-banner');
-      if (errCount === 0) { banner.className = "rounded-xl p-3.5 text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200"; banner.textContent = "✅ 四单交叉核对全部通过！HS 编码、件数、毛净重、金额与唛头完全一致。"; }
-      else { banner.className = "rounded-xl p-3.5 text-xs font-semibold border bg-red-50 text-red-700 border-red-200"; banner.textContent = `🚨 发现 ${errCount} 项单证不符高风险项！请修正后再确认提单草稿！`; }
+      if (errCount === 0) { banner.className = "rounded-xl p-3.5 text-xs font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200"; banner.textContent = "✓ 四单交叉核对全部通过：HS 编码、件数、毛净重、金额与唛头一致。"; }
+      else { banner.className = "rounded-xl p-3.5 text-xs font-semibold border bg-red-50 text-red-700 border-red-200"; banner.textContent = `发现 ${errCount} 项单证不符高风险项，请修正后再确认提单草稿。`; }
 
       const grid = document.getElementById('dc-checklist');
       grid.innerHTML = '';
       checks.forEach(c => {
         const div = document.createElement('div');
         div.className = c.ok ? "rounded-xl p-3 border bg-emerald-50/40 border-emerald-200 text-xs space-y-1" : "rounded-xl p-3 border bg-red-50 border-red-300 text-xs space-y-1";
-        div.innerHTML = `<div class="font-bold ${c.ok?'text-emerald-800':'text-red-700'}">${c.ok?'✅':'❌'} ${c.title}</div><div class="text-slate-700">${c.detail}</div>`;
+        div.innerHTML = `<div class="font-bold ${c.ok?'text-emerald-800':'text-red-700'}">${c.ok?'✓':'✕'} ${c.title}</div><div class="text-slate-700">${c.detail}</div>`;
         grid.appendChild(div);
       });
     }
@@ -3253,12 +3444,12 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const out = document.getElementById('dc-ai-out');
       if (!raw) { showToast('请先粘贴四单原始文字', true); return; }
       const cfg = getAiConfig();
-      if (!cfg.apiKey) { showToast('请先配置免费的 Gemini API Key', true); toggleAiModal(true); return; }
+      if (!cfg.apiKey) { showToast('请先配置 Gemini API Key', true); toggleAiModal(true); return; }
       const btn = document.getElementById('btn-ai-doc');
       btn.disabled = true; out.classList.remove('hidden');
-      out.textContent = '⏳ 正在调用 Gemini AI 逐字段比对 PI / CI / PL / B/L 草稿...';
+      out.textContent = '正在调用 Gemini AI 逐字段比对 PI / CI / PL / B/L 草稿...';
       try { out.textContent = await callGemini(`你是外贸单证审核专家，请严格比对以下单据的 HS 编码(7314/7313/7217)、件数、毛净重、金额、收货人与唛头，列出一致项与风险差异：\n${raw}`); showToast('AI 全文审单完成'); }
-      catch (e) { out.textContent = `❌ AI 审单失败 (${e.message})`; }
+      catch (e) { out.textContent = `AI 审单失败 (${e.message})`; }
       finally { btn.disabled = false; }
     }
 
@@ -3317,14 +3508,14 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       acqOnline = ok;
       const dot = document.getElementById('acq-conn-dot');
       const txt = document.getElementById('acq-conn-text');
-      dot.className = 'mt-1 w-3 h-3 rounded-full shrink-0 ' + (ok ? (st && st.running ? 'bg-blue-500 animate-pulse' : 'bg-emerald-500') : 'bg-red-400');
+      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (ok ? (st && st.running ? 'bg-blue-500 animate-pulse' : 'bg-emerald-500') : 'bg-red-400');
       document.getElementById('acq-offline').classList.toggle('hidden', ok);
       document.getElementById('acq-run-btn').disabled = !ok || (st && st.running);
-      if (!ok) { txt.textContent = '🔴 离线（未启动本地引擎）'; return; }
+      if (!ok) { txt.textContent = '离线（未启动本地引擎）'; return; }
       const keys = [];
-      keys.push(st.keys.search ? '🔎 搜索API ✓' : '🔎 搜索API 未配置');
-      keys.push(st.keys.gemini ? '🧠 Gemini ✓' : '🧠 Gemini 未配置(用本地规则)');
-      txt.textContent = (st.running ? '🔵 正在运行…' : '🟢 已连接') + ' · ' + keys.join(' · ');
+      keys.push(st.keys.search ? '搜索API ✓' : '搜索API 未配置');
+      keys.push(st.keys.gemini ? 'Gemini ✓' : 'Gemini 未配置');
+      txt.textContent = (st.running ? '正在运行…' : '已连接') + ' · ' + keys.join(' · ');
       document.getElementById('acq-last-run').textContent = st.last_run ? `上次运行：${st.last_run}` : '尚未运行';
       const badge = document.getElementById('acq-nav-badge');
       const n = (st.queue.followups || 0) + (st.queue.fresh || 0);
@@ -3352,12 +3543,13 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const L = acqLeads;
       const sent = L.filter(l => (l.touches || []).some(t => t.step === 'd0' && t.channel !== 'skipped')).length;
       const replied = L.filter(l => l.status === 'replied').length;
-      document.getElementById('acq-k-total').textContent = L.length;
-      document.getElementById('acq-k-email').textContent = L.filter(l => (l.emails || []).length).length;
-      document.getElementById('acq-k-qual').textContent = L.filter(l => ['S', 'A', 'B'].includes(l.grade)).length;
-      document.getElementById('acq-k-sent').textContent = sent;
-      document.getElementById('acq-k-replied').textContent = `${replied} / ${sent ? Math.round(replied / sent * 100) : 0}%`;
-      document.getElementById('acq-k-filt').textContent = L.filter(l => ['D', 'E'].includes(l.grade)).length;
+      const pct = sent ? Math.round(replied / sent * 100) : 0;
+      rbCountUp('acq-k-total', L.length);
+      rbCountUp('acq-k-email', L.filter(l => (l.emails || []).length).length);
+      rbCountUp('acq-k-qual', L.filter(l => ['S', 'A', 'B'].includes(l.grade)).length);
+      rbCountUp('acq-k-sent', sent);
+      rbCountUp('acq-k-replied', replied, v => `${Math.round(v)} / ${pct}%`);
+      rbCountUp('acq-k-filt', L.filter(l => ['D', 'E'].includes(l.grade)).length);
     }
 
     function acqGradeBadge(g, score) {
@@ -3369,7 +3561,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const box = document.getElementById('acq-queue');
       const items = [...acqQueue.followups.map(x => ({ ...x, kind: 'fu' })), ...acqQueue.fresh.map(x => ({ ...x, kind: 'new' }))];
       document.getElementById('acq-q-count').textContent = `（到期跟进 ${acqQueue.followups.length} · 新首封 ${acqQueue.fresh.length}）`;
-      if (!items.length) { box.innerHTML = `<div class="text-xs text-slate-400 p-4 text-center">${acqOnline ? '🎉 今日队列已清空。点「▶ 立即运行获客」继续挖掘新客户。' : '启动本地引擎后显示今日待发队列'}</div>`; return; }
+      if (!items.length) { box.innerHTML = `<div class="text-xs text-slate-400 p-4 text-center">${acqOnline ? '今日队列已清空。点击「立即运行获客」继续挖掘新客户。' : '启动本地引擎后显示今日待发队列'}</div>`; return; }
       box.innerHTML = items.map(l => {
         const d = (l.drafts || {})[l.step] || {};
         const overdue = l.kind === 'fu' && l.due < (new Date().toISOString().slice(0, 10));
@@ -3380,9 +3572,9 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
               <div class="text-[11px] text-slate-500 mt-0.5"><span class="font-semibold ${l.kind === 'fu' ? 'text-amber-700' : 'text-blue-700'}">${ACQ_STEP_LABEL[l.step]}${l.kind === 'fu' ? ' · 到期 ' + l.due : ''}</span> · ${escHtml((l.emails || [])[0] || '无邮箱')} · ${escHtml(d.subject || '')}</div>
             </div>
             <div class="flex flex-wrap gap-1.5 shrink-0">
-              <button onclick="acqOpenDraft('${l.id}','${l.step}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold">👁 预览</button>
-              ${(l.emails || []).length ? `<button onclick="acqQuickMail('${l.id}','${l.step}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">✉️ 发邮件</button>` : ''}
-              ${l.whatsapp ? `<button onclick="acqQuickWa('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">💬</button>` : ''}
+              <button onclick="acqOpenDraft('${l.id}','${l.step}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold">预览</button>
+              ${(l.emails || []).length ? `<button onclick="acqQuickMail('${l.id}','${l.step}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">发邮件</button>` : ''}
+              ${l.whatsapp ? `<button onclick="acqQuickWa('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">WA</button>` : ''}
               <button onclick="acqAction('${l.id}','sent',{step:'${l.step}'})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold" title="已发送，自动排期下一步">✓ 已发</button>
               <button onclick="acqAction('${l.id}','replied')" class="px-2 py-1 rounded-lg border border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-semibold" title="客户已回复：升 A 类并停止跟进">↩ 已回复</button>
               <button onclick="acqAction('${l.id}','reject')" class="px-2 py-1 rounded-lg text-slate-400 hover:text-red-600 text-[11px]" title="不合适，归入 D 类">✕</button>
@@ -3390,6 +3582,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
           </div>
         </div>`;
       }).join('');
+      rbAnimateList(box);
     }
 
     function acqFiltered() {
@@ -3417,13 +3610,13 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
         const contact = [
           ...(l.emails || []).slice(0, 2).map(e => `<div class="font-mono">${escHtml(e)}</div>`),
           l.whatsapp ? `<div class="text-emerald-700">WA +${escHtml(l.whatsapp)}</div>` : '',
-          !(l.emails || []).length && (l.phones || []).length ? `<div class="text-slate-500">☎ ${escHtml(l.phones[0])}</div>` : ''
+          !(l.emails || []).length && (l.phones || []).length ? `<div class="text-slate-500">TEL ${escHtml(l.phones[0])}</div>` : ''
         ].join('') || '<span class="text-slate-400">—</span>';
         const prog = `${ACQ_STATUS_LABEL[l.status] || l.status || ''}${l.next_step && l.status === 'sent' ? `<div class="text-[11px] text-amber-700">下一步 ${ACQ_STEP_LABEL[l.next_step]} · ${l.next_due}</div>` : ''}${l.synced ? '<div class="text-[11px] text-blue-600">已入台账</div>' : ''}`;
         return `<tr class="${dead ? 'bg-slate-50/70 text-slate-400' : 'hover:bg-slate-50'}">
           <td class="p-2.5"><div class="font-semibold ${dead ? 'line-through' : 'text-slate-900'}">${escHtml(l.company || l.domain)}</div>
             ${l.website ? `<a href="${escHtml(l.website)}" target="_blank" rel="noopener" class="text-[11px] text-blue-600 hover:underline">${escHtml(l.domain)}</a>` : `<span class="text-[11px]">${escHtml(l.domain)}</span>`}
-            <div class="text-[10px] text-slate-400">${escHtml(l.source || '')}${l.ai ? ' · 🧠AI' : ''}</div></td>
+            <div class="text-[10px] text-slate-400">${escHtml(l.source || '')}${l.ai ? ' · AI' : ''}</div></td>
           <td class="p-2.5">${escHtml(l.country || '?')}<div class="text-[10px] text-slate-400">${ACQ_MARKET_LABEL[l.market] || ''}</div></td>
           <td class="p-2.5 whitespace-nowrap">${acqGradeBadge(l.grade, l.score)}</td>
           <td class="p-2.5 text-[11px]">${contact}</td>
@@ -3445,6 +3638,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       try {
         await acqApi('/api/lead', { id, action, ...extra });
         const msg = { sent: '已标记发送，下一步跟进已自动排期', replied: '已标记回复：升 A 类并同步台账', reject: '已归入 D 类', delete: '已删除', requalify: '下次运行将重新背调', update: '已更新' }[action];
+        if (action === 'sent' || action === 'replied') rbClickSpark(window.event);
         if (action === 'replied') { const ld = acqLeads.find(l => l.id === id); if (ld) { acqSyncToLedger(id, 'A', true); if (typeof wfLoadFromAcq === 'function') wfLoadFromAcq(id); } }
         if (msg) showToast(msg);
         await acqRefresh(true);
@@ -3455,7 +3649,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
     async function acqRun() {
       try {
         await acqApi('/api/run', { search: document.getElementById('acq-opt-search').checked, ai: document.getElementById('acq-opt-ai').checked, max: parseInt(document.getElementById('acq-opt-max').value) });
-        showToast('🚀 获客流水线已启动'); document.getElementById('acq-log').textContent = '启动中…';
+        showToast('获客流水线已启动'); document.getElementById('acq-log').textContent = '启动中…';
         acqPollLog(); acqRefresh(true);
       } catch (e) { showToast(e.message, true); }
     }
@@ -3467,7 +3661,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
           const el = document.getElementById('acq-log');
           if (r.lines.length) { el.textContent = r.lines.join('\n'); el.scrollTop = el.scrollHeight; }
           if (r.running) { acqLogTimer = setTimeout(tick, 1500); }
-          else { acqLogTimer = null; acqRefresh(true); showToast('✅ 本轮自动获客完成'); }
+          else { acqLogTimer = null; acqRefresh(true); showToast('本轮自动获客完成'); }
         } catch (e) { acqLogTimer = null; }
       };
       tick();
@@ -3556,7 +3750,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       const cfg = getAiConfig();
       if (!cfg.apiKey) { showToast('请先在右上角配置 Gemini API Key', true); toggleAiModal(true); return; }
       const ld = acqLead(acqDraftCtx.id); const btn = document.getElementById('acq-dm-ai');
-      btn.disabled = true; btn.textContent = '⏳ 重写中…';
+      btn.disabled = true; btn.textContent = '重写中…';
       const prompt = `You are export sales rep ${acqCfg?.company?.sender_name || 'Lydia'} at ANJIA GROUP (wire mesh & fencing factory since 1996, TÜV audited, up to 10 SKUs mixed per container, OEM).
 Rewrite this ${ACQ_STEP_LABEL[acqDraftCtx.step]} outreach email for prospect ${ld.company} (${ld.country}, ${ld.domain}). Context: ${ld.reason || ''} ${ld.description || ''}.
 Keep it under 110 words, specific, human, one question, in the prospect's business language. Return ONLY JSON {"subject":"","body":""}.
@@ -3569,7 +3763,7 @@ ${document.getElementById('acq-dm-body').value}`;
         document.getElementById('acq-dm-subject').value = j.subject || ''; document.getElementById('acq-dm-body').value = j.body || '';
         showToast('AI 已重写，确认后点「保存修改」');
       } catch (e) { showToast('AI 重写失败：' + e.message, true); }
-      finally { btn.disabled = false; btn.textContent = '🧠 AI 重写本步'; }
+      finally { btn.disabled = false; btn.textContent = 'AI 重写本步'; }
     }
 
     // ---------- 同步到线索台账 (TAB 3) ----------
@@ -4048,6 +4242,7 @@ ${document.getElementById('acq-dm-body').value}`;
       renderPiEditTable();
       wfRefresh();
       switchTab('pi');
+      rbClickSpark(window.event);
       showToast(`已将双版报价 (${piItems.length} 行) 一键生成正式 PI`);
     }
 
@@ -4095,6 +4290,7 @@ ${document.getElementById('acq-dm-body').value}`;
     }
 
     function wfMorningRoutine() {
+      rbClickSpark(window.event);
       switchTab('acq');
       if (!acqOnline) { showToast('未连接本地引擎，请先双击「启动工作台.command」', true); return; }
       document.getElementById('acq-opt-search').checked = true;
@@ -4103,6 +4299,7 @@ ${document.getElementById('acq-dm-body').value}`;
     }
 
     function wfEveningRoutine() {
+      rbClickSpark(window.event);
       if (acqLeads.length) {
         const unsynced = acqLeads.filter(l => ['S', 'A', 'B'].includes(l.grade) && !l.synced);
         unsynced.forEach(l => acqSyncToLedger(l.id, null, true));
@@ -4117,10 +4314,12 @@ ${document.getElementById('acq-dm-body').value}`;
     function wfRefresh() {
       const pill = document.getElementById('wf-engine-pill');
       if (pill) {
-        pill.textContent = acqOnline ? '🟢 本地引擎在线' : '🟡 引擎未启动（可离线使用手动流转）';
+        pill.innerHTML = acqOnline
+          ? '<span class="rb-status-dot bg-emerald-500"></span><span>本地引擎在线</span>'
+          : '<span class="rb-status-dot bg-amber-500"></span><span>引擎未启动（可离线使用）</span>';
         pill.className = acqOnline
-          ? 'px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-semibold'
-          : 'px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-semibold';
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-semibold inline-flex items-center gap-1.5'
+          : 'px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-semibold inline-flex items-center gap-1.5';
       }
 
       const qualCnt = acqLeads.filter(l => ['S', 'A', 'B'].includes(l.grade)).length;
@@ -4143,19 +4342,19 @@ ${document.getElementById('acq-dm-body').value}`;
       const s6 = document.getElementById('wf-s6-metric');
       if (s6) {
         const dcTxt = document.getElementById('dc-summary-banner')?.textContent || '';
-        s6.textContent = dcTxt.includes('发现') ? '⚠️ 审单有异常' : '✅ 四单核对一致';
+        s6.textContent = dcTxt.includes('发现') ? '审单有异常' : '✓ 四单核对一致';
       }
 
       // 下拉选择器：合并获客池合格客户 + 台账客户
       const picker = document.getElementById('wf-client-picker');
       if (picker) {
         const curVal = picker.value;
-        const opts = ['<option value="">-- 选择一个客户一键载入 --</option>'];
+        const opts = ['<option value="">-- 选择客户一键载入 --</option>'];
         const acqTop = [...acqLeads].filter(l => !['D', 'E'].includes(l.grade))
           .sort((a, b) => ((b.status === 'replied' ? 200 : 0) + (b.score || 0)) - ((a.status === 'replied' ? 200 : 0) + (a.score || 0)))
           .slice(0, 40);
         if (acqTop.length) {
-          opts.push('<optgroup label="🚀 自动获客池 (合格客户)">');
+          opts.push('<optgroup label="自动获客池 (合格客户)">');
           acqTop.forEach(l => {
             opts.push(`<option value="acq:${escHtml(l.id)}">[${escHtml(l.grade || 'S')}·${l.score || 0}分] ${escHtml(l.company || l.domain)} (${escHtml(l.country || '?')})</option>`);
           });
@@ -4163,7 +4362,7 @@ ${document.getElementById('acq-dm-body').value}`;
         }
         const ledActive = leadLedger.filter(l => !['D', 'E'].includes(l.grade));
         if (ledActive.length) {
-          opts.push('<optgroup label="📋 3/7天流转台账">');
+          opts.push('<optgroup label="3/7天流转台账">');
           ledActive.forEach((l, i) => {
             const realIdx = leadLedger.indexOf(l);
             opts.push(`<option value="ld:${realIdx}">[${escHtml(l.grade)}类] ${escHtml(l.company)} (${escHtml(l.country || '?')})</option>`);
@@ -4183,12 +4382,12 @@ ${document.getElementById('acq-dm-body').value}`;
         cards.push(`
           <div class="border border-emerald-200 bg-emerald-50/60 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-emerald-950 truncate">🌟 [已回复/A类待报价] ${escHtml(l.company || l.domain)} <span class="font-normal text-emerald-700">· ${escHtml(l.country || '?')}</span></div>
+              <div class="text-xs font-bold text-emerald-950 truncate">[已回复 / A类待报价] ${escHtml(l.company || l.domain)} <span class="font-normal text-emerald-700">· ${escHtml(l.country || '?')}</span></div>
               <div class="text-[11px] text-emerald-800 truncate">${escHtml((l.emails || [])[0] || '')} ${escHtml(l.reason || '')}</div>
             </div>
             <div class="flex gap-1.5 shrink-0">
-              <button onclick="wfSendAcqToRfq('${l.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">🧠 拆询盘</button>
-              <button onclick="wfSendAcqToQuote('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">📊 去报价</button>
+              <button onclick="wfSendAcqToRfq('${l.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">拆询盘</button>
+              <button onclick="wfSendAcqToQuote('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">去报价</button>
             </div>
           </div>`);
       });
@@ -4199,11 +4398,11 @@ ${document.getElementById('acq-dm-body').value}`;
           cards.push(`
             <div class="border border-red-200 bg-red-50/70 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-bold text-red-900 truncate">🚨 [第${age}天红线预警] ${escHtml(l.company)} <span class="font-normal text-red-700">· ${escHtml(l.country)}</span></div>
-                <div class="text-[11px] text-red-700 truncate">S 类即将满 7 天，须立即强制定级为 A/B/C/D：${escHtml(l.note)}</div>
+                <div class="text-xs font-bold text-red-900 truncate">[第${age}天红线预警] ${escHtml(l.company)} <span class="font-normal text-red-700">· ${escHtml(l.country)}</span></div>
+                <div class="text-[11px] text-red-700 truncate">S 类即将满 7 天，须立即定级为 A/B/C/D：${escHtml(l.note)}</div>
               </div>
               <div class="flex gap-1.5 shrink-0">
-                <button onclick="wfLeadToOkki(${idx})" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">🏷️ 立即定级</button>
+                <button onclick="wfLeadToOkki(${idx})" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">立即定级</button>
               </div>
             </div>`);
         }
@@ -4213,11 +4412,11 @@ ${document.getElementById('acq-dm-body').value}`;
         cards.push(`
           <div class="border border-amber-200 bg-amber-50/50 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-900 truncate">⏰ [${ACQ_STEP_LABEL[l.step]} · 到期 ${l.due}] ${escHtml(l.company || l.domain)}</div>
+              <div class="text-xs font-bold text-slate-900 truncate">[${ACQ_STEP_LABEL[l.step]} · 到期 ${l.due}] ${escHtml(l.company || l.domain)}</div>
               <div class="text-[11px] text-slate-600 truncate">${escHtml((l.emails || [])[0] || '无邮箱')} · ${escHtml(((l.drafts || {})[l.step] || {}).subject || '')}</div>
             </div>
             <div class="flex gap-1.5 shrink-0">
-              <button onclick="acqOpenDraft('${l.id}','${l.step}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold">👁 预览</button>
+              <button onclick="acqOpenDraft('${l.id}','${l.step}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold">预览</button>
               <button onclick="acqAction('${l.id}','sent',{step:'${l.step}'})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">✓ 已发</button>
             </div>
           </div>`);
@@ -4227,18 +4426,19 @@ ${document.getElementById('acq-dm-body').value}`;
         cards.push(`
           <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-900 truncate">✉️ [新首封 · ${l.score || 0}分] ${escHtml(l.company || l.domain)} <span class="font-normal text-slate-500">· ${escHtml(l.country || '?')}</span></div>
+              <div class="text-xs font-bold text-slate-900 truncate">[新首封 · ${l.score || 0}分] ${escHtml(l.company || l.domain)} <span class="font-normal text-slate-500">· ${escHtml(l.country || '?')}</span></div>
               <div class="text-[11px] text-slate-500 truncate">${escHtml((l.emails || [])[0] || '无邮箱')} · ${escHtml(((l.drafts || {}).d0 || {}).subject || '')}</div>
             </div>
             <div class="flex gap-1.5 shrink-0">
-              <button onclick="acqOpenDraft('${l.id}','d0')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold">👁 预览</button>
-              ${(l.emails || []).length ? `<button onclick="acqQuickMail('${l.id}','d0')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">✉️ 发邮件</button>` : ''}
+              <button onclick="acqOpenDraft('${l.id}','d0')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold">预览</button>
+              ${(l.emails || []).length ? `<button onclick="acqQuickMail('${l.id}','d0')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">发邮件</button>` : ''}
               <button onclick="acqAction('${l.id}','sent',{step:'d0'})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">✓ 已发</button>
             </div>
           </div>`);
       });
 
-      list.innerHTML = cards.length ? cards.join('') : '<div class="text-xs text-slate-400 p-6 text-center">🎉 当前暂无紧急待办，可点击上方「🌅 早晨一键启动」继续拓展新客户。</div>';
+      list.innerHTML = cards.length ? cards.join('') : '<div class="text-xs text-slate-400 p-6 text-center">当前暂无紧急待办，点击「早晨一键启动」继续拓展客户。</div>';
+      rbAnimateList(list);
     }
 
     function initWorkflow() {
@@ -4247,12 +4447,14 @@ ${document.getElementById('acq-dm-body').value}`;
     }
 
     // =========================================================================
-    // 🎨 WORKSTATION 流体遮罩封面进入页 (Editorial Serif + #FF4301 Liquid Blobs)
+    // WORKSTATION 流体遮罩封面进入页 (GSAP Timeline + SplitText + #FF4301 Liquid Blobs)
     // =========================================================================
     let wsRafId = null;
     let wsActive = true;
     let wsExpanding = false;
     let wsExpandScale = 1;
+    let wsBlobIntroScale = 1;
+    let wsIntroTl = null;
     let wsW = window.innerWidth || 1440;
     let wsH = window.innerHeight || 900;
     let wsPtrX = wsW * 0.48, wsPtrY = wsH * 0.62;
@@ -4322,21 +4524,55 @@ ${document.getElementById('acq-dm-body').value}`;
         b1.setAttribute('d', wsOrganicPath(
           wsW * 0.16 + Math.sin(t * 0.48) * wsW * 0.028,
           wsH * 0.88 + Math.cos(t * 0.40) * wsH * 0.032,
-          wsW * 0.30,
-          wsH * 0.39,
+          wsW * 0.30 * wsBlobIntroScale,
+          wsH * 0.39 * wsBlobIntroScale,
           t, 0.4
         ));
         b2.setAttribute('d', wsOrganicPath(
           wsW * 0.79 + Math.cos(t * 0.36) * wsW * 0.035,
           wsH * 0.34 + Math.sin(t * 0.44) * wsH * 0.042,
-          wsW * 0.34,
-          wsH * 0.56,
+          wsW * 0.34 * wsBlobIntroScale,
+          wsH * 0.56 * wsBlobIntroScale,
           t, 2.3
         ));
-        const cr = Math.min(wsW, wsH) * 0.21 * wsExpandScale;
+        const cr = Math.min(wsW, wsH) * 0.21 * wsBlobIntroScale * wsExpandScale;
         bc.setAttribute('d', wsOrganicPath(wsCurX, wsCurY, cr * 1.08, cr * 0.96, t * 1.3, 4.1));
       }
       wsRafId = requestAnimationFrame(wsTick);
+    }
+
+    function playWsEntranceTimeline() {
+      const chars = document.querySelectorAll('#ws-hero-text .ws-char');
+      const hud = document.getElementById('ws-top-hud');
+      const pill = document.getElementById('ws-bottom-pill');
+      if (wsIntroTl) { try { wsIntroTl.kill(); } catch (e) {} }
+      if (!hasGsap()) {
+        wsBlobIntroScale = 1;
+        chars.forEach(c => { c.style.opacity = '1'; });
+        if (hud) { hud.style.opacity = '1'; hud.style.transform = ''; }
+        if (pill) { pill.style.opacity = '1'; pill.style.transform = ''; }
+        return;
+      }
+      wsBlobIntroScale = 0.35;
+      const introState = { s: 0.35 };
+      gsap.set(chars, { opacity: 0 });
+      if (hud) gsap.set(hud, { y: -12, opacity: 0 });
+      if (pill) gsap.set(pill, { y: 12, opacity: 0 });
+      wsIntroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      wsIntroTl
+        .to(introState, {
+          s: 1,
+          duration: 0.9,
+          onUpdate: () => { wsBlobIntroScale = introState.s; }
+        }, 0)
+        .to(chars, {
+          opacity: 1,
+          duration: 0.52,
+          stagger: 0.032,
+          ease: 'power2.out'
+        }, 0.08)
+        .to(hud, { y: 0, opacity: 1, duration: 0.55, clearProps: 'transform' }, 0.22)
+        .to(pill, { y: 0, opacity: 1, duration: 0.55, clearProps: 'transform' }, 0.32);
     }
 
     function wsEnter(targetTab) {
@@ -4345,13 +4581,38 @@ ${document.getElementById('acq-dm-body').value}`;
       document.body.classList.remove('ws-locked');
       if (targetTab) switchTab(targetTab);
       wsExpanding = true;
-      splash.classList.add('ws-leaving');
-      setTimeout(() => {
-        wsActive = false;
-        wsExpanding = false;
-        wsExpandScale = 1;
-        if (wsRafId) { cancelAnimationFrame(wsRafId); wsRafId = null; }
-      }, 560);
+      if (hasGsap()) {
+        if (wsIntroTl) { try { wsIntroTl.kill(); } catch (e) {} }
+        const hud = document.getElementById('ws-top-hud');
+        const pill = document.getElementById('ws-bottom-pill');
+        const exitObj = { s: wsExpandScale };
+        gsap.timeline({
+          onComplete: () => {
+            splash.classList.add('ws-leaving');
+            splash.style.opacity = '';
+            splash.style.visibility = '';
+            if (hud) hud.style.opacity = '';
+            if (pill) pill.style.opacity = '';
+            wsActive = false;
+            wsExpanding = false;
+            wsExpandScale = 1;
+            if (wsRafId) { cancelAnimationFrame(wsRafId); wsRafId = null; }
+            setTimeout(() => moveSidebarGooey(null, true), 40);
+          }
+        })
+          .to([hud, pill].filter(Boolean), { opacity: 0, duration: 0.18, ease: 'power2.in' }, 0)
+          .to(exitObj, { s: 6.2, duration: 0.52, ease: 'power3.in', onUpdate: () => { wsExpandScale = exitObj.s; } }, 0)
+          .to(splash, { opacity: 0, duration: 0.36, ease: 'power2.out' }, 0.24);
+      } else {
+        splash.classList.add('ws-leaving');
+        setTimeout(() => {
+          wsActive = false;
+          wsExpanding = false;
+          wsExpandScale = 1;
+          if (wsRafId) { cancelAnimationFrame(wsRafId); wsRafId = null; }
+          moveSidebarGooey(null, true);
+        }, 560);
+      }
     }
 
     function wsShowSplash() {
@@ -4361,8 +4622,11 @@ ${document.getElementById('acq-dm-body').value}`;
       wsActive = true;
       wsExpanding = false;
       wsExpandScale = 1;
+      splash.style.opacity = '';
+      splash.style.visibility = '';
       wsLayoutHeroText();
       splash.classList.remove('ws-leaving');
+      playWsEntranceTimeline();
       if (!wsRafId) wsRafId = requestAnimationFrame(wsTick);
     }
 
@@ -4400,14 +4664,15 @@ ${document.getElementById('acq-dm-body').value}`;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         wsTick(0);
       } else {
+        playWsEntranceTimeline();
         wsRafId = requestAnimationFrame(wsTick);
       }
     }
 
     // =========================================================================
-    // 🔄 在线热更新（对接 /api/update/*）
+    // 在线热更新（对接 /api/update/*）
     // =========================================================================
-    let updInfo = { version: '1.2.0', updated: '', repo: '', branch: 'main', notes: '' };
+    let updInfo = { version: '1.4.0', updated: '', repo: '', branch: 'main', notes: '' };
 
     function updSetBanner(msg, tone = 'neutral') {
       const el = document.getElementById('upd-check-banner');
@@ -4429,12 +4694,12 @@ ${document.getElementById('acq-dm-body').value}`;
       const curDate = document.getElementById('upd-cur-date');
       const repoInput = document.getElementById('upd-repo-input');
       const applyBtn = document.getElementById('upd-apply-btn');
-      if (curVer) curVer.textContent = 'v' + (updInfo.version || '1.2.0');
+      if (curVer) curVer.textContent = 'v' + (updInfo.version || '1.4.0');
       if (curDate) curDate.textContent = updInfo.updated || '--';
       if (repoInput && updInfo.repo) repoInput.value = updInfo.repo;
       if (applyBtn) applyBtn.disabled = !updInfo.repo;
-      if (pillTxt && !pillTxt.textContent.startsWith('🆕')) {
-        pillTxt.textContent = `🔄 v${updInfo.version || '1.2.0'}`;
+      if (pillTxt && pillTxt.dataset.hasUpdate !== '1') {
+        pillTxt.textContent = `v${updInfo.version || '1.4.0'}`;
       }
     }
 
@@ -4452,7 +4717,7 @@ ${document.getElementById('acq-dm-body').value}`;
       document.getElementById('upd-modal').classList.remove('hidden');
       const info = await updRefreshInfo();
       if (!info) {
-        updSetBanner('⚠️ 未连接本地引擎（请先通过 启动工作台.command 或 http://127.0.0.1:8765 打开工作台后再检查更新）。', 'warn');
+        updSetBanner('未连接本地引擎（请先通过 启动工作台.command 或 http://127.0.0.1:8765 打开工作台后再检查更新）。', 'warn');
         document.getElementById('upd-apply-btn').disabled = true;
         return;
       }
@@ -4476,26 +4741,27 @@ ${document.getElementById('acq-dm-body').value}`;
         showToast(updInfo.repo ? `已绑定仓库：${updInfo.repo}` : '已清空仓库地址');
         if (updInfo.repo) updCheckNow(false);
       } catch (e) {
-        updSetBanner('❌ ' + e.message, 'err');
+        updSetBanner(e.message, 'err');
       }
     }
 
     async function updCheckNow(silent = false) {
       const pill = document.getElementById('upd-status-pill');
+      const pillDot = document.getElementById('upd-status-dot');
       const pillTxt = document.getElementById('upd-status-text');
       const notesEl = document.getElementById('upd-notes');
       try {
-        if (!silent) updSetBanner('⏳ 正在连接 GitHub 检查最新版本…', 'neutral');
+        if (!silent) updSetBanner('正在连接 GitHub 检查最新版本…', 'neutral');
         const res = await acqApi('/api/update/check');
         if (res.local) updApplyState(res.local);
         if (!res.configured) {
-          if (!silent) updSetBanner('ℹ️ 尚未绑定 GitHub 更新仓库地址，请先在下方填入仓库并保存。', 'neutral');
+          if (!silent) updSetBanner('尚未绑定 GitHub 更新仓库地址，请先在下方填入仓库并保存。', 'neutral');
           return;
         }
         const rem = res.remote || {};
         if (notesEl) {
           if (rem.notes) {
-            notesEl.textContent = `📝 最新版说明 (v${rem.version || ''})：${rem.notes}`;
+            notesEl.textContent = `新版说明 (v${rem.version || ''})：${rem.notes}`;
             notesEl.classList.remove('hidden');
           } else {
             notesEl.classList.add('hidden');
@@ -4503,21 +4769,25 @@ ${document.getElementById('acq-dm-body').value}`;
         }
         if (res.has_update) {
           if (pill && pillTxt) {
-            pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
-            pillTxt.textContent = `🆕 更新 v${rem.version}`;
+            pill.className = 'rb-magnet inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
+            if (pillDot) pillDot.className = 'rb-status-dot bg-amber-500';
+            pillTxt.dataset.hasUpdate = '1';
+            pillTxt.textContent = `更新 v${rem.version}`;
           }
-          updSetBanner(`🎉 发现新版本 v${rem.version}（当前 v${res.local.version}），可点击右侧「⚡ 一键热更新到最新版」！`, 'warn');
+          updSetBanner(`发现新版本 v${rem.version}（当前 v${res.local.version}），可点击右侧「一键热更新」！`, 'warn');
           if (!silent) showToast(`发现新版本 v${rem.version}`);
         } else {
           if (pill && pillTxt) {
-            pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
-            pillTxt.textContent = `🔄 v${res.local.version}`;
+            pill.className = 'rb-magnet inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+            if (pillDot) pillDot.className = 'rb-status-dot bg-emerald-500';
+            pillTxt.dataset.hasUpdate = '0';
+            pillTxt.textContent = `v${res.local.version}`;
           }
-          updSetBanner(`✅ 当前已是最新版本（v${res.local.version} · 仓库 ${res.repo}）`, 'ok');
+          updSetBanner(`当前已是最新版本（v${res.local.version} · 仓库 ${res.repo}）`, 'ok');
           if (!silent) showToast('当前已是最新版本');
         }
       } catch (e) {
-        if (!silent) updSetBanner('❌ 检查更新失败：' + e.message, 'err');
+        if (!silent) updSetBanner('检查更新失败：' + e.message, 'err');
       }
     }
 
@@ -4525,18 +4795,18 @@ ${document.getElementById('acq-dm-body').value}`;
       const btn = document.getElementById('upd-apply-btn');
       const repoOverride = (document.getElementById('upd-repo-input').value || '').trim();
       btn.disabled = true;
-      btn.textContent = '⏳ 正在拉取更新…';
-      updSetBanner('⏳ 正在从 GitHub 下载更新包并安全替换程序文件（保留 config.json 与客户数据）…', 'neutral');
+      btn.textContent = '正在拉取更新…';
+      updSetBanner('正在从 GitHub 下载更新包并安全替换程序文件（保留 config.json 与客户数据）…', 'neutral');
       try {
         const res = await acqApi('/api/update/apply', { repo: repoOverride || null });
-        updSetBanner(`✅ 已成功更新至 v${res.new_version}（更新 ${res.updated_count} 个文件）！页面即将自动刷新…`, 'ok');
-        showToast(`✅ 已更新至 v${res.new_version}，即将自动刷新页面…`);
+        updSetBanner(`已成功更新至 v${res.new_version}（更新 ${res.updated_count} 个文件），页面即将自动刷新…`, 'ok');
+        showToast(`已更新至 v${res.new_version}，即将自动刷新页面…`);
         setTimeout(() => location.reload(), res.restart_needed ? 1800 : 800);
       } catch (e) {
-        updSetBanner('❌ 热更新失败：' + e.message, 'err');
+        updSetBanner('热更新失败：' + e.message, 'err');
         showToast('热更新失败：' + e.message, true);
         btn.disabled = false;
-        btn.textContent = '⚡ 一键热更新到最新版';
+        btn.textContent = '一键热更新';
       }
     }
 
@@ -4571,6 +4841,8 @@ ${document.getElementById('acq-dm-body').value}`;
       initWorkflow();
       initWsSplash();
       initUpdater();
+      initFlowingGooeySidebar();
+      initGlareAndMagnet();
     };
   </script>
 </body>

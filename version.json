@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0",
-  "updated": "2026-12-09",
+  "version": "1.4.0",
+  "updated": "2026-12-10",
   "repo": "yingkangzhong18-code/jiajia-workbench",
   "branch": "main",
-  "notes": "应用 Apple Design Skill (macOS HIG + Liquid Glass 侧边栏与顶部工具栏、WCAG AA 对比度与键盘交互升级)"
+  "notes": "GSAP Timeline + React Bits + Taste-Skill 去 AI 化重塑（佳佳百宝袋品牌、流动高亮/Gooey 侧边栏、KPI CountUp、Glare/Magnet/AnimatedList/ClickSpark，清理多余 emoji 与解释小字）"
 }
