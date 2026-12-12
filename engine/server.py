@@ -104,13 +104,13 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
-    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+    def _send(self, code, body, ctype="application/json; charset=utf-8", cache_control="no-store"):
         data = body if isinstance(body, bytes) else (json.dumps(body, ensure_ascii=False).encode("utf-8")
                                                      if not isinstance(body, str) else body.encode("utf-8"))
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         self._cors()
         self.end_headers()
         self.wfile.write(data)
@@ -143,6 +143,31 @@ class H(BaseHTTPRequestHandler):
                     with open(fp, "rb") as f:
                         return self._send(200, f.read(), "text/html; charset=utf-8")
                 return self._send(404, {"error": "not found"})
+            if p.startswith("/assets/"):
+                rel = p[len("/assets/"):].lstrip("/")
+                if not rel or ".." in rel.split("/") or "\\" in rel:
+                    return self._send(403, {"error": "forbidden asset path"})
+                assets_root = os.path.realpath(os.path.join(ROOT, "assets"))
+                fp = os.path.realpath(os.path.join(assets_root, rel))
+                if fp.startswith(assets_root + os.sep) and os.path.isfile(fp):
+                    low = fp.lower()
+                    if low.endswith((".jpg", ".jpeg")):
+                        ctype = "image/jpeg"
+                        cc = "public, max-age=86400"
+                    elif low.endswith(".png"):
+                        ctype = "image/png"
+                        cc = "public, max-age=86400"
+                    elif low.endswith(".webp"):
+                        ctype = "image/webp"
+                        cc = "public, max-age=86400"
+                    elif low.endswith(".json"):
+                        ctype = "application/json; charset=utf-8"
+                        cc = "no-store"
+                    else:
+                        return self._send(403, {"error": "unsupported asset type"})
+                    with open(fp, "rb") as f:
+                        return self._send(200, f.read(), ctype, cache_control=cc)
+                return self._send(404, {"error": "asset not found"})
             if not self._origin_ok():
                 return self._send(403, {"error": "forbidden origin"})
             if p == "/api/status":
@@ -189,6 +214,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"running": RUN["running"], "lines": lg.lines[-300:] if lg else []})
             if p == "/api/config":
                 return self._send(200, public_config())
+            if p == "/api/catalog":
+                return self._send(200, {"ok": True, "items": mailer.load_catalog()})
             if p == "/api/update/info":
                 return self._send(200, updater.local_info())
             if p == "/api/update/check":
@@ -308,6 +335,7 @@ class H(BaseHTTPRequestHandler):
                     override_to=body.get("to"),
                     override_subject=body.get("subject"),
                     override_body=body.get("body"),
+                    attachments=body.get("attachments"),
                 )
                 return self._send(200, {"ok": True, "lead": lead_view(ld)})
             if p == "/api/mail/batch/start":
@@ -322,7 +350,8 @@ class H(BaseHTTPRequestHandler):
                         {"id": l["id"], "step": "d0", "company": l.get("company") or l.get("domain"), "to": (l.get("emails") or [""])[0]}
                         for l in fresh if (l.get("emails") or [])
                     ]
-                return self._send(200, {"ok": True, "batch": mailer.start_batch(items, cfg)})
+                auto_attach = body.get("auto_attach", "none")
+                return self._send(200, {"ok": True, "batch": mailer.start_batch(items, cfg, auto_attach=auto_attach)})
             if p == "/api/mail/batch/stop":
                 return self._send(200, {"ok": True, "batch": mailer.stop_batch()})
             if p == "/api/mail/scan":

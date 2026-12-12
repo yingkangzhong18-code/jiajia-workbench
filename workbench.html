@@ -481,7 +481,20 @@
         <div><label class="block text-xs font-semibold text-slate-700 mb-1">收件邮箱</label><input id="acq-dm-to" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"></div>
         <div><label class="block text-xs font-semibold text-slate-700 mb-1">标题</label><input id="acq-dm-subject" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></div>
       </div>
-      <textarea id="acq-dm-body" rows="9" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed"></textarea>
+      <textarea id="acq-dm-body" rows="8" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed"></textarea>
+      <div id="acq-dm-att-wrap" class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-700">邮件附图 (SMTP 直发附带)</span>
+            <span id="acq-dm-att-hint" class="text-[11px] text-slate-500"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleLeadAtt('draft','company_certifications')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700">+ 工厂资质</button>
+            <button type="button" onclick="openAttPicker('draft')" class="px-2 py-1 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-800">+ 图库选图</button>
+          </div>
+        </div>
+        <div id="acq-dm-att-list" class="flex flex-wrap gap-1.5 items-center"></div>
+      </div>
       <div><label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp 破冰（号码：<span id="acq-dm-wanum">无</span>）</label>
         <textarea id="acq-dm-wa" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed"></textarea></div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -689,7 +702,20 @@
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">收件邮箱</label><input id="bz-to" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"></div>
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">邮件标题</label><input id="bz-subject" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></div>
           </div>
-          <textarea id="bz-body" rows="12" class="w-full flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-xs leading-relaxed"></textarea>
+          <textarea id="bz-body" rows="10" class="w-full flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-xs leading-relaxed"></textarea>
+          <div id="bz-att-wrap" class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold text-slate-700">邮件附图</span>
+                <span id="bz-att-hint" class="text-[11px] text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleLeadAtt('blitz','company_certifications')" class="px-2 py-0.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700">+ 资质</button>
+                <button type="button" onclick="openAttPicker('blitz')" class="px-2 py-0.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-800">+ 图库选图</button>
+              </div>
+            </div>
+            <div id="bz-att-list" class="flex flex-wrap gap-1.5 items-center"></div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex gap-2">
               <button onclick="blitzStep(-1)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">← 上一位</button>
@@ -743,6 +769,69 @@
         <button onclick="closeCmdModal()" class="text-[11px] text-slate-400 hover:text-slate-700 rb-mono">ESC</button>
       </div>
       <div id="cmd-list" class="max-h-[55vh] overflow-y-auto divide-y divide-slate-100 p-2"></div>
+    </div>
+  </div>
+
+  <!-- 产品图册大图模态框 -->
+  <div id="catalog-lightbox" onclick="if(event.target===this) closeCatalogLightbox()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full p-5 max-h-[92vh] grid grid-cols-1 lg:grid-cols-12 gap-5 overflow-y-auto">
+      <div class="lg:col-span-7 flex flex-col gap-2.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden flex items-center justify-center min-h-[320px]">
+          <img id="lb-img" src="" alt="" class="max-h-[72vh] w-auto object-contain bg-white" />
+        </div>
+        <div id="lb-pages" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+      <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span id="lb-cat" class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold"></span>
+                <span id="lb-page" class="text-[11px] text-slate-500 rb-mono"></span>
+              </div>
+              <h3 id="lb-title-cn" class="text-lg font-extrabold text-slate-900"></h3>
+              <div id="lb-title-en" class="text-xs font-semibold text-slate-500 rb-mono mt-0.5"></div>
+            </div>
+            <button type="button" onclick="closeCatalogLightbox()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 text-sm font-bold">✕</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="font-bold text-slate-700 mb-1">核心规格与尺寸</div>
+              <div id="lb-spec" class="text-slate-700 leading-relaxed"></div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="font-bold text-slate-700 mb-1">材质与表面处理</div>
+              <div id="lb-mat" class="text-slate-700 leading-relaxed"></div>
+            </div>
+            <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3">
+              <div class="font-bold text-blue-900 mb-1">卖点与配套建议</div>
+              <div id="lb-note" class="text-blue-900 leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+          <a id="lb-download" href="#" download="" class="flex-1 text-center px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800">下载原图 (发 WA/邮件)</a>
+          <button type="button" id="lb-quote" onclick="catalogAddToQuote(lightboxItemId)" class="rb-magnet flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">加入双版报价</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 邮件附图选择弹窗 -->
+  <div id="att-picker-modal" onclick="if(event.target===this) closeAttPicker()" class="fixed inset-0 z-[60] hidden bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full p-5 max-h-[88vh] flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-slate-900">选择邮件附图（最多 4 张）</h3>
+          <span id="attp-count" class="text-xs text-slate-500 rb-mono"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="attp-search" oninput="renderAttPicker()" placeholder="搜索产品图..." class="w-44 rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+          <button type="button" onclick="closeAttPicker()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">完成</button>
+        </div>
+      </div>
+      <div id="attp-cats" class="flex flex-wrap gap-1.5 shrink-0"></div>
+      <div id="attp-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 overflow-y-auto flex-1 pr-1"></div>
     </div>
   </div>
 
@@ -825,7 +914,7 @@
           </button>
           <button onclick="switchTab('catalog')" id="nav-catalog" class="sidebar-item">
             <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span class="truncate">2026 产品速查</span>
+            <span class="truncate">产品图文库</span>
           </button>
         </nav>
       </div>
@@ -1520,6 +1609,11 @@
           </select>
           <button onclick="acqRun()" id="acq-run-btn" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50">立即运行获客</button>
           <button onclick="openBlitzModal()" class="rb-magnet px-3.5 py-2 rounded-xl bg-[#FF4301] hover:bg-[#e03b00] text-white text-xs font-semibold">极速连发</button>
+          <select id="acq-batch-attach" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white text-slate-700" title="批量直发配图策略">
+            <option value="none">批量不附图</option>
+            <option value="followup">跟进自动配1图</option>
+            <option value="all">全部自动配1图</option>
+          </select>
           <button onclick="mailStartBatch()" id="acq-batch-btn" class="rb-magnet px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">批量安全直发</button>
           <button onclick="mailScanInbox()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">扫描回盘</button>
           <button onclick="acqOpenReport()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">今日待发清单</button>
@@ -2292,19 +2386,33 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <h2 class="text-base font-bold text-slate-900">ANJIA CATALOG 2026 产品规格与立柱配套表</h2>
-          <input type="text" id="cat-search" placeholder="输入关键词搜索 (如 358、石笼、立柱、窗纱)..." oninput="filterCatalog()" class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-blue-500" />
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-base font-bold text-slate-900">ANJIA CATALOG 2026 产品图文库</h2>
+            <span id="cat-count" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold rb-mono">0</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs">
+              <button type="button" id="cat-mode-grid" onclick="setCatalogViewMode('grid')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-2xs">图文卡片</button>
+              <button type="button" id="cat-mode-table" onclick="setCatalogViewMode('table')" class="px-2.5 py-1 rounded-lg text-slate-600 font-medium hover:text-slate-900">参数简表</button>
+            </div>
+            <input type="text" id="cat-search" placeholder="搜索产品 / 英文名 / 358 / 石笼 / 立柱..." oninput="filterCatalog()" class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500" />
+          </div>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <div id="cat-cats" class="flex flex-wrap gap-1.5"></div>
+
+        <div id="cat-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+        <div id="cat-table-wrap" class="hidden overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="p-3 w-20">实拍图</th>
                 <th class="p-3">产品名称 (中/英)</th>
                 <th class="p-3">核心规格与丝径参数</th>
                 <th class="p-3">材质与防腐工艺</th>
-                <th class="p-3">配套立柱 / 包装与市场提示</th>
+                <th class="p-3">配套 / 包装与操作</th>
               </tr>
             </thead>
             <tbody id="cat-tbody" class="divide-y divide-slate-100"></tbody>
@@ -2623,7 +2731,7 @@
       pi: { title: '正式 PI / 报价单', sub: '左右分栏实时预览 · 导出规范 Excel 与纯白 PDF' },
       docs: { title: '出货单据交叉核对', sub: 'PI / CI / PL / 提单草稿 HS 编码、件数、毛净重与唛头' },
       report: { title: '12 项标准外贸日报', sub: '一键抓取当日获客数据，规范排版直接复制提交' },
-      catalog: { title: '2026 产品参数速查', sub: '公英制与 BWG 线号秒转 · 全系产品与 6 大立柱配套' }
+      catalog: { title: 'ANJIA 产品图文库', sub: '33 款实拍图册 · 工厂认证背书 · BWG 与公英制换算' }
     };
 
     function toggleSidebar() {
@@ -3737,16 +3845,345 @@ ${rfq}`;
       document.getElementById('feet-out').textContent = `= ${(feet * 0.3048).toFixed(2)} m`;
     }
 
+    let catalogItems = [];
+    let catalogCatFilter = 'all';
+    let catalogViewMode = 'grid';
+    let lightboxItemId = null;
+    let lightboxImgIdx = 0;
+    let draftSelectedAtts = [];
+    let blitzSelectedAtts = [];
+    let attPickerTarget = 'draft';
+    let attPickerCat = 'all';
+
+    const CAT_CATEGORIES = [
+      { id: 'all', label: '全部' },
+      { id: 'mesh', label: '卷网与编织网' },
+      { id: 'screen', label: '窗纱与板网' },
+      { id: 'wire', label: '刺绳与丝钉' },
+      { id: 'gabion', label: '石笼与建筑网' },
+      { id: 'fence', label: '护栏与大门' },
+      { id: 'cert', label: '资质与立柱' }
+    ];
+
+    function catImageUrl(filename) {
+      return `${ACQ_API}/assets/products/${encodeURIComponent(filename || '')}`;
+    }
+
+    function normalizeCatalogFallback() {
+      return CATALOG_DATA.map((item, idx) => ({
+        id: 'fallback_' + idx,
+        page: String(idx + 1).padStart(2, '0'),
+        category: 'mesh',
+        category_label: '产品速查',
+        name_cn: item.name,
+        name_en: '',
+        image: '',
+        extra_images: [],
+        attach_name: '',
+        keywords: [],
+        spec: item.spec,
+        mat: item.mat,
+        note: item.note,
+        quote_unit: 'ROLLS',
+        is_cert: false
+      }));
+    }
+
+    function getCatalogItem(id) {
+      return catalogItems.find(it => it.id === id) || null;
+    }
+
+    async function loadCatalogData() {
+      try {
+        const res = await acqApi('/api/catalog');
+        if (Array.isArray(res.items) && res.items.length) {
+          catalogItems = res.items;
+        } else if (!catalogItems.length) {
+          catalogItems = normalizeCatalogFallback();
+        }
+      } catch (e) {
+        if (!catalogItems.length) catalogItems = normalizeCatalogFallback();
+      }
+      filterCatalog();
+    }
+
+    function setCatalogViewMode(mode) {
+      catalogViewMode = mode === 'table' ? 'table' : 'grid';
+      const gBtn = document.getElementById('cat-mode-grid');
+      const tBtn = document.getElementById('cat-mode-table');
+      const grid = document.getElementById('cat-grid');
+      const tbl = document.getElementById('cat-table-wrap');
+      if (grid) grid.classList.toggle('hidden', catalogViewMode !== 'grid');
+      if (tbl) tbl.classList.toggle('hidden', catalogViewMode !== 'table');
+      if (gBtn && tBtn) {
+        gBtn.className = catalogViewMode === 'grid' ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-2xs' : 'px-2.5 py-1 rounded-lg text-slate-600 font-medium hover:text-slate-900';
+        tBtn.className = catalogViewMode === 'table' ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-2xs' : 'px-2.5 py-1 rounded-lg text-slate-600 font-medium hover:text-slate-900';
+      }
+    }
+
+    function setCatalogCat(catId) {
+      catalogCatFilter = catId || 'all';
+      filterCatalog();
+    }
+
     function filterCatalog() {
-      const q = document.getElementById('cat-search').value.toLowerCase().trim();
-      const tbody = document.getElementById('cat-tbody');
-      tbody.innerHTML = '';
-      CATALOG_DATA.filter(item => !q || item.name.toLowerCase().includes(q) || item.spec.toLowerCase().includes(q) || item.mat.toLowerCase().includes(q) || item.note.toLowerCase().includes(q)).forEach(item => {
-        const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50 transition-colors";
-        tr.innerHTML = `<td class="p-3 font-semibold text-slate-900">${item.name}</td><td class="p-3 text-slate-700">${item.spec}</td><td class="p-3 text-slate-600">${item.mat}</td><td class="p-3 text-blue-800 bg-blue-50/30">${item.note}</td>`;
-        tbody.appendChild(tr);
+      if (!catalogItems.length) catalogItems = normalizeCatalogFallback();
+      const q = (document.getElementById('cat-search')?.value || '').toLowerCase().trim();
+      const catsEl = document.getElementById('cat-cats');
+      if (catsEl) {
+        catsEl.innerHTML = CAT_CATEGORIES.map(c => {
+          const cnt = c.id === 'all' ? catalogItems.length : catalogItems.filter(x => x.category === c.id).length;
+          const active = catalogCatFilter === c.id;
+          return `<button type="button" onclick="setCatalogCat('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${c.label} <span class="opacity-70 rb-mono">${cnt}</span></button>`;
+        }).join('');
+      }
+
+      const filtered = catalogItems.filter(item => {
+        if (catalogCatFilter !== 'all' && item.category !== catalogCatFilter) return false;
+        if (!q) return true;
+        const blob = [item.name_cn, item.name_en, item.spec, item.mat, item.note, (item.keywords || []).join(' ')].join(' ').toLowerCase();
+        return blob.includes(q);
       });
+
+      const cntEl = document.getElementById('cat-count');
+      if (cntEl) cntEl.textContent = `${filtered.length} / ${catalogItems.length} 项`;
+
+      const grid = document.getElementById('cat-grid');
+      if (grid) {
+        grid.innerHTML = filtered.map(item => {
+          const imgHtml = item.image
+            ? `<div onclick="openCatalogLightbox('${item.id}')" class="relative cursor-pointer bg-white border-b border-slate-100 overflow-hidden group">
+                 <img src="${catImageUrl(item.image)}" alt="${escHtml(item.name_en || item.name_cn)}" loading="lazy" class="w-full h-56 object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]" />
+                 <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/90 border border-slate-200 text-[10px] font-bold text-slate-700 rb-mono">P.${escHtml(item.page)}</span>
+                 ${(item.extra_images || []).length ? '<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-semibold">2页</span>' : ''}
+               </div>`
+            : '<div class="h-24 bg-slate-50 flex items-center justify-center text-xs text-slate-400">本地服务离线 · 仅参数</div>';
+          const dlBtn = item.image
+            ? `<a href="${catImageUrl(item.image)}" download="${escHtml(item.attach_name || item.image)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 text-center">下载</a>`
+            : '';
+          return `
+            <div class="rb-glare bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-md transition-shadow">
+              <div>
+                ${imgHtml}
+                <div class="p-3.5 space-y-1.5">
+                  <div class="text-[11px] font-semibold text-amber-800">${escHtml(item.category_label || '')}</div>
+                  <div class="text-sm font-bold text-slate-900 leading-snug">${escHtml(item.name_cn)}</div>
+                  ${item.name_en ? `<div class="text-[11px] text-slate-500 rb-mono truncate">${escHtml(item.name_en)}</div>` : ''}
+                  <p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed pt-0.5">${escHtml(item.spec)}</p>
+                </div>
+              </div>
+              <div class="px-3.5 pb-3 pt-2 border-t border-slate-100 flex items-center gap-1.5">
+                <button type="button" onclick="openCatalogLightbox('${item.id}')" class="flex-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-800">大图规格</button>
+                ${dlBtn}
+                <button type="button" onclick="catalogAddToQuote('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">带入报价</button>
+              </div>
+            </div>`;
+        }).join('') || '<div class="col-span-full py-12 text-center text-xs text-slate-400">未找到匹配产品，请更换关键词试试</div>';
+      }
+
+      const tbody = document.getElementById('cat-tbody');
+      if (tbody) {
+        tbody.innerHTML = filtered.map(item => `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="p-2.5">${item.image ? `<img onclick="openCatalogLightbox('${item.id}')" src="${catImageUrl(item.image)}" alt="" loading="lazy" class="w-14 h-18 object-cover object-top rounded-lg border border-slate-200 cursor-pointer bg-white" />` : '-'}</td>
+            <td class="p-3"><div class="font-semibold text-slate-900">${escHtml(item.name_cn)}</div>${item.name_en ? `<div class="text-[11px] text-slate-500 rb-mono mt-0.5">${escHtml(item.name_en)}</div>` : ''}</td>
+            <td class="p-3 text-slate-700">${escHtml(item.spec)}</td>
+            <td class="p-3 text-slate-600">${escHtml(item.mat)}</td>
+            <td class="p-3 bg-blue-50/30 text-blue-900 space-y-1.5"><div>${escHtml(item.note)}</div><button type="button" onclick="catalogAddToQuote('${item.id}')" class="px-2 py-1 rounded-md bg-slate-900 text-white text-[10px] font-semibold">带入报价</button></td>
+          </tr>`).join('');
+      }
+      if (typeof initGlareAndMagnet === 'function') initGlareAndMagnet();
+    }
+
+    function openCatalogLightbox(itemId) {
+      const it = getCatalogItem(itemId);
+      if (!it) return;
+      lightboxItemId = itemId;
+      lightboxImgIdx = 0;
+      renderCatalogLightbox();
+      document.getElementById('catalog-lightbox').classList.remove('hidden');
+    }
+
+    function closeCatalogLightbox() {
+      document.getElementById('catalog-lightbox').classList.add('hidden');
+    }
+
+    function renderCatalogLightbox() {
+      const it = getCatalogItem(lightboxItemId);
+      if (!it) return;
+      const imgs = [it.image, ...(it.extra_images || [])].filter(Boolean);
+      const curImg = imgs[lightboxImgIdx] || imgs[0] || '';
+      const imgEl = document.getElementById('lb-img');
+      if (imgEl) imgEl.src = curImg ? catImageUrl(curImg) : '';
+      document.getElementById('lb-cat').textContent = it.category_label || '';
+      document.getElementById('lb-page').textContent = 'P.' + (it.page || '');
+      document.getElementById('lb-title-cn').textContent = it.name_cn || '';
+      document.getElementById('lb-title-en').textContent = it.name_en || '';
+      document.getElementById('lb-spec').textContent = it.spec || '';
+      document.getElementById('lb-mat').textContent = it.mat || '';
+      document.getElementById('lb-note').textContent = it.note || '';
+      const dl = document.getElementById('lb-download');
+      if (dl && curImg) {
+        dl.href = catImageUrl(curImg);
+        dl.download = it.attach_name || curImg;
+      }
+      const pagesEl = document.getElementById('lb-pages');
+      if (pagesEl) {
+        pagesEl.innerHTML = imgs.length > 1
+          ? imgs.map((fn, idx) => `<button type="button" onclick="lightboxImgIdx=${idx};renderCatalogLightbox()" class="px-3 py-1 rounded-lg text-xs font-semibold border ${idx === lightboxImgIdx ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300'}">第 ${idx + 1} 页</button>`).join('')
+          : '';
+      }
+    }
+
+    function catalogAddToQuote(itemId) {
+      const it = getCatalogItem(itemId);
+      if (!it) return;
+      const row = {
+        item: it.name_en || it.name_cn,
+        spec: it.spec || '',
+        unit: it.quote_unit || 'ROLLS',
+        weight: 18,
+        moq: 100,
+        cost: 95,
+        margin: 15
+      };
+      if (dualQuoteItems.length === 1 && !(dualQuoteItems[0].item || '').trim()) {
+        dualQuoteItems = [row];
+      } else {
+        dualQuoteItems.push(row);
+      }
+      closeCatalogLightbox();
+      renderDualQuoteTable();
+      switchTab('dualquote');
+      showToast(`已将「${row.item}」加入双版报价表`);
+    }
+
+    function matchCatalogForLead(lead) {
+      const products = catalogItems.filter(it => !it.is_cert && it.image);
+      if (!products.length) return [];
+      const ld = lead || {};
+      const hay = [
+        (ld.products_interest || []).join(' '),
+        ld.reason || '',
+        ld.description || '',
+        ld.query || '',
+        ((ld.drafts || {}).d0 || {}).subject || '',
+        ((ld.drafts || {}).d0 || {}).body || ''
+      ].join(' ').toLowerCase();
+      const scored = [];
+      for (const it of products) {
+        let score = 0;
+        for (const kw of (it.keywords || [])) {
+          const k = String(kw || '').toLowerCase().trim();
+          if (k && hay.includes(k)) score += 2 + k.split(' ').length;
+        }
+        if (it.name_en && hay.includes(it.name_en.toLowerCase())) score += 5;
+        if (it.name_cn && hay.includes(it.name_cn.toLowerCase())) score += 5;
+        if (score > 0) scored.push([score, it.id]);
+      }
+      scored.sort((a, b) => b[0] - a[0]);
+      if (scored.length) return scored.slice(0, 2).map(x => x[1]);
+      const mk = String(ld.market || '').toLowerCase();
+      if (mk === 'middle_east') return ['razor_wire', '358_security_fence'];
+      if (mk === 'south_america' || mk === 'sea') return ['welded_wire_mesh', 'gabions_mattress'];
+      return ['welded_3d_fence', 'welded_wire_mesh'];
+    }
+
+    function getTargetAttList(target) {
+      return target === 'blitz' ? blitzSelectedAtts : draftSelectedAtts;
+    }
+
+    function setTargetAttList(target, arr) {
+      if (target === 'blitz') blitzSelectedAtts = arr;
+      else draftSelectedAtts = arr;
+    }
+
+    function initLeadAttDefaults(target, lead, step) {
+      const recs = matchCatalogForLead(lead);
+      const isFollowup = step && step !== 'd0';
+      setTargetAttList(target, isFollowup && recs.length ? [recs[0]] : []);
+      renderAttStrip(target, lead, step);
+    }
+
+    function toggleLeadAtt(target, itemId) {
+      let cur = [...getTargetAttList(target)];
+      if (cur.includes(itemId)) {
+        cur = cur.filter(x => x !== itemId);
+      } else {
+        if (cur.length >= 4) { showToast('每封邮件最多附带 4 张产品/资质图', true); return; }
+        cur.push(itemId);
+      }
+      setTargetAttList(target, cur);
+      if (target === 'blitz') renderAttStrip('blitz', blitzItems[blitzIdx], (blitzItems[blitzIdx] || {}).step || 'd0');
+      else renderAttStrip('draft', acqLead(acqDraftCtx.id), acqDraftCtx.step);
+      if (!document.getElementById('att-picker-modal').classList.contains('hidden')) renderAttPicker();
+    }
+
+    function renderAttStrip(target, lead, step) {
+      const listEl = document.getElementById(target === 'blitz' ? 'bz-att-list' : 'acq-dm-att-list');
+      const hintEl = document.getElementById(target === 'blitz' ? 'bz-att-hint' : 'acq-dm-att-hint');
+      if (!listEl) return;
+      const selected = getTargetAttList(target);
+      const recs = matchCatalogForLead(lead);
+      const isCold = !step || step === 'd0';
+      if (hintEl) {
+        hintEl.textContent = selected.length
+          ? `已选 ${selected.length} 张附图（将随 SMTP 发出）`
+          : (isCold ? '首封默认不带附件防进垃圾箱，点下方推荐图可一键附上' : '点击下方推荐产品图即可附带');
+      }
+      const ids = Array.from(new Set([...selected, ...recs]));
+      const html = ids.map(id => {
+        const it = getCatalogItem(id);
+        if (!it || !it.image) return '';
+        const isSel = selected.includes(id);
+        const title = it.name_cn || it.name_en;
+        return `<button type="button" onclick="toggleLeadAtt('${target}','${it.id}')" class="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-lg border text-[11px] font-semibold transition-all ${isSel ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400'}">
+          <img src="${catImageUrl(it.image)}" alt="" class="w-5 h-5 rounded object-cover object-top bg-white shrink-0" />
+          <span class="max-w-[130px] truncate">${isSel ? '✓ ' : '+ '}${escHtml(title)}</span>
+        </button>`;
+      }).filter(Boolean).join('');
+      listEl.innerHTML = html || '<span class="text-[11px] text-slate-400">连接本地引擎后可使用 33 款图库附图</span>';
+    }
+
+    function openAttPicker(target) {
+      attPickerTarget = target === 'blitz' ? 'blitz' : 'draft';
+      attPickerCat = 'all';
+      const inp = document.getElementById('attp-search');
+      if (inp) inp.value = '';
+      renderAttPicker();
+      document.getElementById('att-picker-modal').classList.remove('hidden');
+    }
+
+    function closeAttPicker() {
+      document.getElementById('att-picker-modal').classList.add('hidden');
+    }
+
+    function renderAttPicker() {
+      const selected = getTargetAttList(attPickerTarget);
+      const cntEl = document.getElementById('attp-count');
+      if (cntEl) cntEl.textContent = `已选 ${selected.length} / 4`;
+      const catsEl = document.getElementById('attp-cats');
+      if (catsEl) {
+        catsEl.innerHTML = CAT_CATEGORIES.map(c => `<button type="button" onclick="attPickerCat='${c.id}';renderAttPicker()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${attPickerCat === c.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${c.label}</button>`).join('');
+      }
+      const q = (document.getElementById('attp-search')?.value || '').toLowerCase().trim();
+      const rows = catalogItems.filter(it => {
+        if (!it.image) return false;
+        if (attPickerCat !== 'all' && it.category !== attPickerCat) return false;
+        if (!q) return true;
+        return [it.name_cn, it.name_en, it.spec, (it.keywords || []).join(' ')].join(' ').toLowerCase().includes(q);
+      });
+      const grid = document.getElementById('attp-grid');
+      if (grid) {
+        grid.innerHTML = rows.map(it => {
+          const isSel = selected.includes(it.id);
+          return `<button type="button" onclick="toggleLeadAtt('${attPickerTarget}','${it.id}')" class="text-left rounded-xl border p-2 transition-all ${isSel ? 'border-blue-600 ring-2 ring-blue-500/30 bg-blue-50/40' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <img src="${catImageUrl(it.image)}" alt="" loading="lazy" class="w-full h-32 object-cover object-top rounded-lg border border-slate-100 bg-white mb-1.5" />
+            <div class="text-xs font-bold text-slate-900 truncate">${isSel ? '✓ ' : ''}${escHtml(it.name_cn)}</div>
+            <div class="text-[10px] text-slate-500 rb-mono truncate">${escHtml(it.name_en || '')}</div>
+          </button>`;
+        }).join('') || '<div class="col-span-full py-10 text-center text-xs text-slate-400">暂无匹配产品图</div>';
+      }
     }
 
     // =========================================================================
@@ -3799,6 +4236,7 @@ ${rfq}`;
         const st = await acqApi('/api/status');
         acqSetConn(true, st);
         const [leads, queue] = await Promise.all([acqApi('/api/leads'), acqApi('/api/queue')]);
+        if (!catalogItems.length || (catalogItems[0] && !catalogItems[0].image)) loadCatalogData();
         acqLeads = leads; acqQueue = queue;
         acqRenderKpi(); acqRenderQueue(); acqRenderPool();
         if (typeof wfRefresh === 'function') wfRefresh();
@@ -3988,6 +4426,7 @@ ${rfq}`;
       const d = (ld.drafts || {})[acqDraftCtx.step] || {};
       document.getElementById('acq-dm-subject').value = d.subject || '';
       document.getElementById('acq-dm-body').value = d.body || '';
+      initLeadAttDefaults('draft', ld, acqDraftCtx.step);
     }
     function acqCloseDraft() { document.getElementById('acq-draft-modal').classList.add('hidden'); }
     function acqMailto(to, subject, body) { return `mailto:${encodeURIComponent(to).replace(/%40/g, '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; }
@@ -4020,7 +4459,7 @@ ${rfq}`;
       if (!to) { showToast('请填写收件邮箱', true); return; }
       if (btn) { btn.disabled = true; btn.textContent = '发送中…'; }
       try {
-        await acqApi('/api/mail/send', { id: acqDraftCtx.id, step: acqDraftCtx.step, to, subject, body });
+        await acqApi('/api/mail/send', { id: acqDraftCtx.id, step: acqDraftCtx.step, to, subject, body, attachments: draftSelectedAtts });
         rbClickSpark(btn);
         acqCloseDraft();
         showToast(`已通过企业邮箱直发至 ${to}，并自动排期下一步`);
@@ -4219,8 +4658,9 @@ ${document.getElementById('acq-dm-body').value}`;
         ...acqQueue.fresh.filter(l => (l.emails || []).length).map(l => ({ id: l.id, step: 'd0', company: l.company || l.domain, to: l.emails[0] }))
       ];
       if (!items.length) { showToast('今日队列暂无含有效邮箱的待发客户', true); return; }
+      const autoAttach = document.getElementById('acq-batch-attach')?.value || 'none';
       try {
-        const res = await acqApi('/api/mail/batch/start', { items });
+        const res = await acqApi('/api/mail/batch/start', { items, auto_attach: autoAttach });
         rbClickSpark(document.getElementById('acq-batch-btn'));
         document.getElementById('acq-batch-bar').classList.remove('hidden');
         renderBatchProgress(res.batch);
@@ -5005,6 +5445,7 @@ ${document.getElementById('acq-dm-body').value}`;
       document.getElementById('bz-subject').value = d.subject || '';
       document.getElementById('bz-body').value = d.body || '';
       document.getElementById('bz-send-btn').textContent = acqMailConfigured ? 'SMTP 直发 + 下一位 (S)' : '打开邮箱 + 复制 + 下一位 (S)';
+      initLeadAttDefaults('blitz', l, step);
       if (hasGsap()) {
         gsap.fromTo(grid, { x: 10, opacity: 0.7 }, { x: 0, opacity: 1, duration: 0.2, ease: 'power2.out', clearProps: 'transform,opacity' });
       }
@@ -5041,7 +5482,7 @@ ${document.getElementById('acq-dm-body').value}`;
       if (acqMailConfigured) {
         btn.disabled = true; btn.textContent = '发送中…';
         try {
-          await acqApi('/api/mail/send', { id: l.id, step, to, subject, body });
+          await acqApi('/api/mail/send', { id: l.id, step, to, subject, body, attachments: blitzSelectedAtts });
           rbClickSpark(btn);
           showToast(`已直发给 ${l.company || to}`);
           await blitzAdvanceAfterRemove();
@@ -5085,6 +5526,7 @@ ${document.getElementById('acq-dm-body').value}`;
       { type: '动作', label: '批量安全直发队列', sub: '自动防封随机间隔发送今日待发清单', fn: () => mailStartBatch() },
       { type: '动作', label: '扫描收件箱回盘 & AI 汇总', sub: '自动识别买家回复升 A 类并拦截退信', fn: () => mailScanInbox() },
       { type: '动作', label: '提取询盘规格 → 自动填报价表', sub: '从询盘一键解析产品行数到双版报价表', fn: () => { switchTab('email'); rfqExtractToQuote(); } },
+      { type: '模块', label: '产品图文库 · 33 款实拍与资质图', sub: '浏览 2026 图册、下载发 WA、带入双版报价', fn: () => switchTab('catalog') },
       { type: '动作', label: '早晨一键启动（跑获客 + 看队列）', sub: '8 线程并发抓官网评分并刷新今日清单', fn: () => wfMorningRoutine() },
       { type: '动作', label: '下班一键收尾（入台账 + 出日报）', sub: '同步合格线索并生成 12 项日报', fn: () => wfEveningRoutine() },
       { type: '动作', label: '导出客户版报价 (.xls)', sub: '纯净无成本直接发给买家', fn: () => exportDualQuoteExcel('client') },
@@ -5348,7 +5790,7 @@ ${document.getElementById('acq-dm-body').value}`;
           return;
         }
         if (e.key === 'Escape') {
-          ['ai-modal', 'acq-draft-modal', 'acq-settings-modal', 'upd-modal', 'blitz-modal', 'inbox-modal', 'cmd-modal'].forEach(id => {
+          ['ai-modal', 'acq-draft-modal', 'acq-settings-modal', 'upd-modal', 'blitz-modal', 'inbox-modal', 'cmd-modal', 'catalog-lightbox', 'att-picker-modal'].forEach(id => {
             const el = document.getElementById(id);
             if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
           });
@@ -5356,7 +5798,8 @@ ${document.getElementById('acq-dm-body').value}`;
           return;
         }
         const bz = document.getElementById('blitz-modal');
-        if (bz && !bz.classList.contains('hidden')) {
+        const attOpen = !document.getElementById('att-picker-modal')?.classList.contains('hidden');
+        if (bz && !bz.classList.contains('hidden') && !attOpen) {
           const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
           if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
           const k = e.key.toLowerCase();
@@ -5549,7 +5992,7 @@ ${document.getElementById('acq-dm-body').value}`;
       runDocCrossCheck();
       loadReport();
       convertUnits();
-      filterCatalog();
+      loadCatalogData();
       initAcq();
       initWorkflow();
       initWsSplash();

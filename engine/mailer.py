@@ -5,6 +5,9 @@ import email.header
 import email.utils
 from email.message import EmailMessage
 import imaplib
+import json
+import mimetypes
+import os
 import random
 import re
 import smtplib
@@ -13,9 +16,12 @@ import threading
 import time
 from datetime import date, timedelta
 
-from core import RunLogger, _lock, load_config, load_leads, norm_domain, now_str, save_leads, today_str
+from core import ROOT, RunLogger, _lock, load_config, load_leads, norm_domain, now_str, save_leads, today_str
 
 _SSL = ssl.create_default_context()
+ASSETS_DIR = os.path.join(ROOT, "assets")
+PRODUCTS_DIR = os.path.join(ASSETS_DIR, "products")
+CATALOG_PATH = os.path.join(ASSETS_DIR, "catalog.json")
 
 MAIL_PRESETS = {
     "qq_exmail": {
@@ -85,6 +91,102 @@ def _mail_cfg(cfg):
     return (cfg or {}).get("mail") or {}
 
 
+def load_catalog():
+    if not os.path.isfile(CATALOG_PATH):
+        return []
+    try:
+        with open(CATALOG_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def resolve_attachments(att_list, max_files=4, max_total_bytes=3_600_000):
+    if not att_list:
+        return []
+    catalog = load_catalog()
+    by_id = {it.get("id"): it for it in catalog if it.get("id")}
+    by_img = {it.get("image"): it for it in catalog if it.get("image")}
+    for it in catalog:
+        for ex in it.get("extra_images") or []:
+            by_img.setdefault(ex, it)
+
+    prod_root = os.path.realpath(PRODUCTS_DIR)
+    seen = set()
+    resolved = []
+    total_bytes = 0
+
+    for raw in att_list:
+        token = str(raw or "").strip()
+        if not token or ".." in token or "/" in token or "\\" in token:
+            continue
+        item = by_id.get(token) or by_img.get(token)
+        fname = item["image"] if (item and token in by_id) else (token if item else None)
+        if not fname or ".." in fname or "/" in fname or "\\" in fname:
+            continue
+        real = os.path.realpath(os.path.join(prod_root, os.path.basename(fname)))
+        if not real.startswith(prod_root + os.sep) or not os.path.isfile(real):
+            continue
+        if real in seen:
+            continue
+        sz = os.path.getsize(real)
+        if total_bytes + sz > max_total_bytes:
+            continue
+        seen.add(real)
+        total_bytes += sz
+        clean_name = (item.get("attach_name") if (item and token in by_id) else os.path.basename(real)) or os.path.basename(real)
+        mime, _ = mimetypes.guess_type(clean_name)
+        maintype, subtype = (mime or "image/jpeg").split("/", 1)
+        resolved.append((real, clean_name, maintype, subtype))
+        if len(resolved) >= max_files:
+            break
+    return resolved
+
+
+def auto_match_catalog(lead, limit=2):
+    catalog = [it for it in load_catalog() if not it.get("is_cert")]
+    if not catalog:
+        return []
+    ld = lead or {}
+    parts = [
+        " ".join(ld.get("products_interest") or []),
+        ld.get("reason") or "",
+        ld.get("description") or "",
+        ld.get("query") or "",
+        ((ld.get("drafts") or {}).get("d0") or {}).get("subject") or "",
+        ((ld.get("drafts") or {}).get("d0") or {}).get("body") or "",
+    ]
+    hay = " ".join(parts).lower()
+    scored = []
+    for it in catalog:
+        score = 0
+        for kw in (it.get("keywords") or []):
+            k = str(kw or "").lower().strip()
+            if not k:
+                continue
+            if re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", hay):
+                score += 4 + len(k.split())
+            elif k in hay:
+                score += 2
+        if (it.get("name_en") or "").lower() in hay or (it.get("name_cn") or "").lower() in hay:
+            score += 5
+        if score > 0:
+            scored.append((score, it["id"]))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    if scored:
+        return [x[1] for x in scored[:limit]]
+
+    market = (ld.get("market") or "").lower()
+    if market == "middle_east":
+        defaults = ["razor_wire", "358_security_fence"]
+    elif market in ("south_america", "sea"):
+        defaults = ["welded_wire_mesh", "gabions_mattress"]
+    else:
+        defaults = ["welded_3d_fence", "welded_wire_mesh"]
+    return defaults[:limit]
+
+
 def is_mail_configured(cfg):
     m = _mail_cfg(cfg)
     return bool((m.get("smtp_host") or "").strip() and (m.get("username") or "").strip() and (m.get("password") or ""))
@@ -100,7 +202,7 @@ def sent_today_count(leads):
     )
 
 
-def send_email(cfg, to_email, subject, body):
+def send_email(cfg, to_email, subject, body, attachments=None):
     m = _mail_cfg(cfg)
     host = (m.get("smtp_host") or "").strip()
     port = int(m.get("smtp_port") or 465)
@@ -130,6 +232,11 @@ def send_email(cfg, to_email, subject, body):
     msg["Date"] = email.utils.formatdate(localtime=True)
     msg.set_content(body or "", subtype="plain", charset="utf-8")
 
+    resolved_atts = resolve_attachments(attachments)
+    for real_path, clean_name, maintype, subtype in resolved_atts:
+        with open(real_path, "rb") as af:
+            msg.add_attachment(af.read(), maintype=maintype, subtype=subtype, filename=clean_name)
+
     if use_ssl or port == 465:
         with smtplib.SMTP_SSL(host, port, timeout=20, context=_SSL) as server:
             server.login(user, pwd)
@@ -142,7 +249,7 @@ def send_email(cfg, to_email, subject, body):
             server.login(user, pwd)
             server.send_message(msg)
 
-    return {"ok": True, "to": to_addr, "message_id": msg_id}
+    return {"ok": True, "to": to_addr, "message_id": msg_id, "attachments": [x[1] for x in resolved_atts]}
 
 
 def test_smtp(cfg, to_email=None):
@@ -156,7 +263,7 @@ def test_smtp(cfg, to_email=None):
     )
 
 
-def send_lead_step(lead_id, step, cfg, override_to=None, override_subject=None, override_body=None):
+def send_lead_step(lead_id, step, cfg, override_to=None, override_subject=None, override_body=None, attachments=None):
     step = step or "d0"
     with _lock:
         leads = load_leads()
@@ -173,7 +280,7 @@ def send_lead_step(lead_id, step, cfg, override_to=None, override_subject=None, 
     if not subject.strip() or not body.strip():
         raise ValueError("%s 的 %s 草稿标题或正文为空" % (ld.get("company") or ld.get("domain") or lead_id, step))
 
-    res = send_email(cfg, to_email, subject, body)
+    res = send_email(cfg, to_email, subject, body, attachments=attachments)
 
     with _lock:
         leads = load_leads()
@@ -192,6 +299,7 @@ def send_lead_step(lead_id, step, cfg, override_to=None, override_subject=None, 
                     "channel": "smtp",
                     "to": to_email,
                     "message_id": res["message_id"],
+                    "attachments": res.get("attachments") or [],
                 })
             ld["status"] = "done" if step == "d14" else "sent"
             ld["updated"] = now_str()
@@ -235,12 +343,14 @@ class _BatchSender:
         self._log("收到停止指令，将在当前邮件完成后暂停…")
         return self.status()
 
-    def start(self, items, cfg):
+    def start(self, items, cfg, auto_attach="none"):
         if not is_mail_configured(cfg):
             raise ValueError("请先在「引擎设置」中配置邮箱 SMTP 账号与授权码")
+        auto_attach = auto_attach if auto_attach in ("none", "followup", "all") else "none"
         with _lock:
             leads = load_leads()
             already_today = sent_today_count(leads)
+            lead_by_id = {x.get("id"): x for x in leads}
         m = _mail_cfg(cfg)
         daily_limit = max(1, int(m.get("daily_limit") or 35))
         remaining = max(0, daily_limit - already_today)
@@ -266,10 +376,11 @@ class _BatchSender:
         min_d = max(5, int(m.get("min_delay_sec") or 20))
         max_d = max(min_d, int(m.get("max_delay_sec") or 45))
         logger = RunLogger("batch_mail")
-        self._log("批量直发启动：计划 %d 封（今日已发 %d / 上限 %d，间隔 %d-%ds）" % (
-            len(queue), already_today, daily_limit, min_d, max_d
+        attach_label = {"none": "不自动附图", "followup": "跟进自动配1图", "all": "全部自动配1图"}[auto_attach]
+        self._log("批量直发启动：计划 %d 封（%s · 今日已发 %d / 上限 %d，间隔 %d-%ds）" % (
+            len(queue), attach_label, already_today, daily_limit, min_d, max_d
         ))
-        logger("批量直发启动：%d 封" % len(queue))
+        logger("批量直发启动：%d 封（%s）" % (len(queue), attach_label))
 
         def _worker():
             try:
@@ -280,17 +391,22 @@ class _BatchSender:
                     lid = item.get("id")
                     step = item.get("step") or "d0"
                     label = item.get("company") or item.get("to") or lid
+                    atts = item.get("attachments")
+                    if atts is None and (auto_attach == "all" or (auto_attach == "followup" and step != "d0")):
+                        atts = auto_match_catalog(lead_by_id.get(lid), limit=1)
                     with self._lock:
                         self._current = "%s (%s)" % (label, step)
                     try:
                         live_cfg = load_config()
-                        ld = send_lead_step(lid, step, live_cfg)
+                        ld = send_lead_step(lid, step, live_cfg, attachments=atts)
                         comp = (ld or {}).get("company") or (ld or {}).get("domain") or label
+                        sent_atts = ((ld or {}).get("touches") or [{}])[-1].get("attachments") or []
+                        att_info = (" · 附图:%s" % ",".join(sent_atts)) if sent_atts else ""
                         with self._lock:
                             self._sent += 1
                             self._done += 1
-                        self._log("✓ [%d/%d] 已发送 %s (%s)" % (idx + 1, len(queue), comp, step))
-                        logger("✓ 发送 %s (%s)" % (comp, step))
+                        self._log("✓ [%d/%d] 已发送 %s (%s)%s" % (idx + 1, len(queue), comp, step, att_info))
+                        logger("✓ 发送 %s (%s)%s" % (comp, step, att_info))
                     except Exception as e:
                         with self._lock:
                             self._failed += 1
@@ -323,8 +439,8 @@ def batch_status():
     return _BATCH.status()
 
 
-def start_batch(items, cfg):
-    return _BATCH.start(items, cfg)
+def start_batch(items, cfg, auto_attach="none"):
+    return _BATCH.start(items, cfg, auto_attach=auto_attach)
 
 
 def stop_batch():

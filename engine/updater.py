@@ -144,6 +144,8 @@ def _is_safe_updatable(rel):
         return True
     if rel.startswith("engine/") and rel.endswith(".py") and rel.count("/") == 1:
         return True
+    if rel.startswith("assets/") and rel.count("/") <= 2 and rel.endswith((".json", ".jpg", ".jpeg", ".png", ".webp")):
+        return True
     return False
 
 
