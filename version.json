@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
-  "updated": "2026-12-10",
+  "version": "2.0.0",
+  "updated": "2026-12-12",
   "repo": "yingkangzhong18-code/jiajia-workbench",
   "branch": "main",
-  "notes": "GSAP Timeline + React Bits + Taste-Skill 去 AI 化重塑（佳佳百宝袋品牌、流动高亮/Gooey 侧边栏、KPI CountUp、Glare/Magnet/AnimatedList/ClickSpark，清理多余 emoji 与解释小字）"
+  "notes": "100x 成交加速引擎 (v2.0.0)：8线程并发搜客背调、极速连发控制台、SMTP企业邮箱安全控频直发、IMAP回盘/退信自动扫描与AI汇总、询盘一键提取填双版报价表、全局 ⌘K 快速跳转"
 }

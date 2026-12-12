@@ -4,6 +4,7 @@
 → 规则评分 (+ Gemini AI 背调评分) → 生成首封 + 第3/7/14天跟进草稿 → 写入线索库 → 输出每日待发清单
 """
 import base64
+import concurrent.futures
 import csv
 import gzip
 import html
@@ -14,6 +15,7 @@ import random
 import re
 import shutil
 import ssl
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -25,6 +27,8 @@ from core import (INBOX_DIR, INBOX_DONE_DIR, URLS_PATH, guess_country, is_blackl
                   load_leads, load_state, market_of, norm_domain, now_str, save_leads, save_state, today_str,
                   _lock)
 import drafts as D
+
+_GEMINI_SEM = threading.Semaphore(3)
 
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/128.0 Safari/537.36")
@@ -418,7 +422,8 @@ def qualify(lead, cfg, log, use_ai=True):
     # 规则已判为同行/货代则不浪费 AI 配额
     if use_ai and cfg["api"].get("gemini_key") and rs["grade"] != "E":
         try:
-            r = ai_score_and_draft(lead, cfg)
+            with _GEMINI_SEM:
+                r = ai_score_and_draft(lead, cfg)
             lead["grade"] = r.get("grade", lead["grade"]) if r.get("grade") in list("SABCDE") else lead["grade"]
             lead["score"] = int(r.get("score", lead["score"]))
             lead["reason"] = r.get("reason_cn") or lead["reason"]
@@ -687,42 +692,70 @@ def run_pipeline(log, do_search=True, use_ai=True, max_new=None):
         stats["new"] = len(new_recs)
         save_state(state)
 
-    # Step 3: 抓官网 + 评分 + 写草稿（处理所有未富化线索）
+    # Step 3: 8 路并发抓官网 + 评分 + 写草稿（处理所有未富化线索）
     limit = int(max_new or cfg["limits"].get("max_new_leads_per_run", 40))
     with _lock:
         pending = [l for l in load_leads() if not l.get("qualified_at")]
     pending = pending[:limit]
-    log("🧠 待背调评分线索：%d 条" % len(pending))
-    for i, ld in enumerate(pending, 1):
-        try:
-            if not ld.get("enriched"):
-                enrich(ld, cfg, log)
-                ld["enriched"] = True
-                stats["enriched"] += 1
-            qualify(ld, cfg, log, use_ai=use_ai)
-            ld["qualified_at"] = now_str()
-            ld["page_text"] = (ld.get("page_text") or "")[:1200]  # 精简存储
-            if ld.get("emails"):
-                stats["with_email"] += 1
-            if ld["grade"] in ("D", "E"):
-                stats["filtered"] += 1
-            else:
-                stats["qualified"] += 1
-            if ld.get("drafts"):
-                stats["drafted"] += 1
-            log("  %2d. [%s|%3d分] %s (%s) %s %s" % (i, ld["grade"], ld["score"], ld.get("company") or ld["domain"],
-                                                  ld.get("country") or "?", "📧" + ld["emails"][0] if ld.get("emails") else "无邮箱",
-                                                  "✍️已写草稿" if ld.get("drafts") else ""))
-        except Exception as e:
-            ld["qualified_at"] = now_str()
-            ld["fetch_error"] = str(e)[:160]
-            log("  %2d. ⚠️ %s 处理失败：%s" % (i, ld.get("domain"), str(e)[:120]))
-        with _lock:
-            leads = load_leads()
-            for j, x in enumerate(leads):
-                if x["id"] == ld["id"]:
-                    leads[j] = ld
-            save_leads(leads)
+    log("🧠 待背调评分线索：%d 条（8 线程并发加速）" % len(pending))
+
+    if pending:
+        stats_lock = threading.Lock()
+        updated_map = {}
+
+        def _flush_updates():
+            with _lock:
+                with stats_lock:
+                    if not updated_map:
+                        return
+                    snapshot = dict(updated_map)
+                    updated_map.clear()
+                leads = load_leads()
+                for j, x in enumerate(leads):
+                    if x.get("id") in snapshot:
+                        leads[j] = snapshot[x["id"]]
+                save_leads(leads)
+
+        def _process_one(idx, ld):
+            res_stat = {"enriched": 0, "with_email": 0, "filtered": 0, "qualified": 0, "drafted": 0}
+            try:
+                if not ld.get("enriched"):
+                    enrich(ld, cfg, log)
+                    ld["enriched"] = True
+                    res_stat["enriched"] = 1
+                qualify(ld, cfg, log, use_ai=use_ai)
+                ld["qualified_at"] = now_str()
+                ld["page_text"] = (ld.get("page_text") or "")[:1200]
+                if ld.get("emails"):
+                    res_stat["with_email"] = 1
+                if ld["grade"] in ("D", "E"):
+                    res_stat["filtered"] = 1
+                else:
+                    res_stat["qualified"] = 1
+                if ld.get("drafts"):
+                    res_stat["drafted"] = 1
+                log("  %2d. [%s|%3d分] %s (%s) %s %s" % (
+                    idx, ld["grade"], ld["score"], ld.get("company") or ld["domain"],
+                    ld.get("country") or "?", "📧" + ld["emails"][0] if ld.get("emails") else "无邮箱",
+                    "✍️已写草稿" if ld.get("drafts") else ""))
+            except Exception as e:
+                ld["qualified_at"] = now_str()
+                ld["fetch_error"] = str(e)[:160]
+                log("  %2d. ⚠️ %s 处理失败：%s" % (idx, ld.get("domain"), str(e)[:120]))
+            need_flush = False
+            with stats_lock:
+                for k, v in res_stat.items():
+                    stats[k] += v
+                updated_map[ld["id"]] = ld
+                if len(updated_map) >= 5:
+                    need_flush = True
+            if need_flush:
+                _flush_updates()
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            futs = [pool.submit(_process_one, i, ld) for i, ld in enumerate(pending, 1)]
+            concurrent.futures.wait(futs)
+        _flush_updates()
 
     # Step 4: 生成每日报告
     from report import write_daily_report

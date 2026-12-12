@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import (OUTPUT_DIR, ROOT, STEP_LABEL, RunLogger, daily_queue, load_config, load_leads, load_state,  # noqa
                   next_followup, now_str, save_config, save_leads, today_str, update_lead, _lock)
 import pipeline  # noqa: E402
+import mailer  # noqa: E402
 from report import write_daily_report  # noqa: E402
 import updater  # noqa: E402
 
@@ -40,6 +41,10 @@ def public_config():
     for k in SECRET_KEYS:
         out["api"][k + "_set"] = bool(cfg["api"].get(k))
         out["api"][k] = mask(cfg["api"].get(k, ""))
+    mail = out.setdefault("mail", {})
+    raw_pwd = cfg.get("mail", {}).get("password", "")
+    mail["password_set"] = bool(raw_pwd)
+    mail["password"] = mask(raw_pwd)
     return out
 
 
@@ -70,7 +75,7 @@ def lead_view(ld):
     v = {k: ld.get(k) for k in ("id", "domain", "company", "country", "market", "website", "emails", "phones", "whatsapp",
                                 "contact", "source", "query", "grade", "score", "reason", "status", "touches", "created",
                                 "buyer_type", "products_interest", "drafts", "whatsapp_msg", "ai", "lang", "description",
-                                "note", "fetch_error", "qualified_at", "synced")}
+                                "note", "fetch_error", "qualified_at", "synced", "replies")}
     step, due = next_followup(ld)
     v["next_step"] = step
     v["next_due"] = due.isoformat() if due else None
@@ -149,8 +154,28 @@ class H(BaseHTTPRequestHandler):
                     "ok": True, "running": RUN["running"], "last_run": st.get("last_run"), "runs": st.get("runs", [])[-10:],
                     "error": RUN["error"], "today": today_str(),
                     "keys": {"search": bool(cfg["api"].get("serper_key") or (cfg["api"].get("google_cse_key") and cfg["api"].get("google_cse_cx"))),
-                             "gemini": bool(cfg["api"].get("gemini_key"))},
+                             "gemini": bool(cfg["api"].get("gemini_key")),
+                             "mail": mailer.is_mail_configured(cfg)},
+                    "mail_configured": mailer.is_mail_configured(cfg),
+                    "sent_today": mailer.sent_today_count(leads),
+                    "daily_limit": int((cfg.get("mail") or {}).get("daily_limit") or 35),
+                    "batch_running": mailer.batch_status().get("running", False),
                     "queue": {"followups": len(fu), "fresh": len(fresh)}, "total": len(leads)})
+            if p == "/api/mail/status":
+                cfg = load_config()
+                leads = load_leads()
+                m = cfg.get("mail") or {}
+                return self._send(200, {
+                    "ok": True,
+                    "configured": mailer.is_mail_configured(cfg),
+                    "smtp_host": m.get("smtp_host", ""),
+                    "imap_host": m.get("imap_host", ""),
+                    "username": m.get("username", ""),
+                    "sent_today": mailer.sent_today_count(leads),
+                    "daily_limit": int(m.get("daily_limit") or 35),
+                    "presets": mailer.MAIL_PRESETS,
+                    "batch": mailer.batch_status(),
+                })
             if p == "/api/leads":
                 return self._send(200, [lead_view(l) for l in load_leads()])
             if p == "/api/queue":
@@ -254,15 +279,56 @@ class H(BaseHTTPRequestHandler):
                 for k in (body.get("clear_keys") or []):
                     if k in SECRET_KEYS:
                         cfg["api"][k] = ""
+                    elif k == "mail_password":
+                        cfg.setdefault("mail", {})["password"] = ""
                 for sec in ("company", "limits", "markets", "schedule"):
                     if isinstance(body.get(sec), dict):
                         cfg[sec].update(body[sec])
+                if isinstance(body.get("mail"), dict):
+                    mail_in = dict(body["mail"])
+                    mpwd = mail_in.pop("password", None)
+                    cfg.setdefault("mail", {}).update(mail_in)
+                    if mpwd and "…" not in str(mpwd) and mpwd != "已设置":
+                        cfg["mail"]["password"] = mpwd
                 if isinstance(body.get("queries"), list):
                     cfg["queries"] = [q for q in body["queries"] if q.get("q")]
                 if isinstance(body.get("blacklist_domains"), list):
                     cfg["blacklist_domains"] = body["blacklist_domains"]
                 save_config(cfg)
                 return self._send(200, public_config())
+            if p == "/api/mail/test":
+                cfg = load_config()
+                return self._send(200, mailer.test_smtp(cfg, body.get("to")))
+            if p == "/api/mail/send":
+                cfg = load_config()
+                ld = mailer.send_lead_step(
+                    body.get("id"),
+                    body.get("step") or "d0",
+                    cfg,
+                    override_to=body.get("to"),
+                    override_subject=body.get("subject"),
+                    override_body=body.get("body"),
+                )
+                return self._send(200, {"ok": True, "lead": lead_view(ld)})
+            if p == "/api/mail/batch/start":
+                cfg = load_config()
+                items = body.get("items")
+                if not items:
+                    fu, fresh = daily_queue(load_leads(), cfg)
+                    items = [
+                        {"id": l["id"], "step": s, "company": l.get("company") or l.get("domain"), "to": (l.get("emails") or [""])[0]}
+                        for l, s, _ in fu if (l.get("emails") or [])
+                    ] + [
+                        {"id": l["id"], "step": "d0", "company": l.get("company") or l.get("domain"), "to": (l.get("emails") or [""])[0]}
+                        for l in fresh if (l.get("emails") or [])
+                    ]
+                return self._send(200, {"ok": True, "batch": mailer.start_batch(items, cfg)})
+            if p == "/api/mail/batch/stop":
+                return self._send(200, {"ok": True, "batch": mailer.stop_batch()})
+            if p == "/api/mail/scan":
+                cfg = load_config()
+                res = mailer.scan_inbox_replies(cfg, days=body.get("days", 7), limit=body.get("limit", 60))
+                return self._send(200, res)
             if p == "/api/report":
                 path = write_daily_report(load_config())
                 return self._send(200, {"ok": True, "url": "/output/" + os.path.basename(path)})

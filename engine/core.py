@@ -65,6 +65,22 @@ DEFAULT_CONFIG = {
         "min_score_to_draft": 55,        # 低于此分数不生成草稿
     },
     "schedule": {"hour": 8, "minute": 30},
+    "mail": {
+        "provider": "custom",
+        "smtp_host": "",
+        "smtp_port": 465,
+        "smtp_ssl": True,
+        "imap_host": "",
+        "imap_port": 993,
+        "imap_ssl": True,
+        "username": "",
+        "password": "",
+        "from_name": "Lydia | ANJIA GROUP",
+        "reply_to": "",
+        "min_delay_sec": 20,
+        "max_delay_sec": 45,
+        "daily_limit": 35,
+    },
     "markets": {
         "south_america": {"enabled": True, "label": "南美 · 矿业基建"},
         "middle_east": {"enabled": True, "label": "中东 · 安防工程"},
@@ -305,27 +321,30 @@ class RunLogger:
     """同时写入文件和内存（供工作台实时查看运行日志）。"""
 
     def __init__(self, name="run"):
+        self._lock = threading.Lock()
         self.lines = []
         self.path = os.path.join(LOG_DIR, "%s_%s.log" % (name, datetime.now().strftime("%Y%m%d_%H%M%S")))
         self._f = open(self.path, "a", encoding="utf-8")
 
     def __call__(self, msg):
         line = "[%s] %s" % (datetime.now().strftime("%H:%M:%S"), msg)
-        self.lines.append(line)
-        if len(self.lines) > 800:
-            self.lines = self.lines[-800:]
-        try:
-            print(line, flush=True)
-        except Exception:
-            pass
-        self._f.write(line + "\n")
-        self._f.flush()
+        with self._lock:
+            self.lines.append(line)
+            if len(self.lines) > 800:
+                self.lines = self.lines[-800:]
+            try:
+                print(line, flush=True)
+            except Exception:
+                pass
+            self._f.write(line + "\n")
+            self._f.flush()
 
     def close(self):
-        try:
-            self._f.close()
-        except Exception:
-            pass
+        with self._lock:
+            try:
+                self._f.close()
+            except Exception:
+                pass
 
 
 def next_followup(lead):

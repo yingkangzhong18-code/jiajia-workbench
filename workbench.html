@@ -486,14 +486,15 @@
         <textarea id="acq-dm-wa" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed"></textarea></div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
         <div class="flex flex-wrap gap-2">
-          <button onclick="acqDraftMail()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">邮箱客户端打开</button>
+          <button onclick="acqDraftSmtpSend()" id="acq-dm-smtp-btn" class="rb-magnet px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">SMTP 直接发送</button>
+          <button onclick="acqDraftMail()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">邮箱客户端打开</button>
           <button onclick="acqDraftCopy()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">复制标题+正文</button>
           <button onclick="acqDraftWa()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WhatsApp</button>
           <button onclick="acqDraftAi()" id="acq-dm-ai" class="px-3 py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-blue-800">AI 重写本步</button>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="acqDraftSave()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">保存修改</button>
-          <button onclick="acqDraftMarkSent()" class="rb-magnet px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">✓ 已发送本步</button>
+          <button onclick="acqDraftMarkSent()" class="px-4 py-2 rounded-xl border border-slate-900 text-slate-900 hover:bg-slate-100 text-xs font-semibold">✓ 仅标记已发</button>
         </div>
       </div>
     </div>
@@ -537,6 +538,45 @@
         <div><label class="block font-semibold text-slate-700 mb-1">发件邮箱</label><input id="acq-s-email" class="w-full rounded-xl border border-slate-300 px-3 py-2"></div>
         <div><label class="block font-semibold text-slate-700 mb-1">WhatsApp (含国家码)</label><input id="acq-s-wa" class="w-full rounded-xl border border-slate-300 px-3 py-2"></div>
       </div>
+      <div class="border-t border-slate-100 pt-3 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800">企业邮箱直发 / 回盘扫描 (SMTP + IMAP)</span>
+          <button onclick="mailTestSmtp()" id="acq-m-test-btn" class="px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">测试发信</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">邮箱预设</label>
+            <select id="acq-m-preset" onchange="mailApplyPreset(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="custom">自定义 SMTP / IMAP</option>
+              <option value="qq_exmail">腾讯企业邮</option>
+              <option value="aliyun">阿里企业邮</option>
+              <option value="netease">网易企业邮</option>
+              <option value="gmail">Gmail (应用专用密码)</option>
+              <option value="outlook">Outlook / Office 365</option>
+              <option value="qq">个人 QQ 邮箱 (授权码)</option>
+            </select>
+          </div>
+          <div><label class="block font-semibold text-slate-700 mb-1">发信账号 (Email)</label><input id="acq-m-user" placeholder="sales@yourcompany.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">密码 / 授权码 <span id="acq-m-pwd-st" class="text-emerald-600"></span></label><input id="acq-m-pwd" type="password" placeholder="留空 = 不修改" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="col-span-2 sm:col-span-2"><label class="block font-semibold text-slate-700 mb-1">SMTP 服务器</label><input id="acq-m-host" placeholder="smtp.exmail.qq.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">SMTP 端口</label><input id="acq-m-port" type="number" value="465" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+          <div class="col-span-2 sm:col-span-2"><label class="block font-semibold text-slate-700 mb-1">IMAP 服务器</label><input id="acq-m-imap-host" placeholder="imap.exmail.qq.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end">
+          <div><label class="block font-semibold text-slate-700 mb-1">IMAP 端口</label><input id="acq-m-imap-port" type="number" value="993" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">日发信上限</label><input id="acq-m-limit" type="number" min="1" max="200" value="35" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">最小间隔(秒)</label><input id="acq-m-min" type="number" min="5" max="300" value="20" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">最大间隔(秒)</label><input id="acq-m-max" type="number" min="5" max="300" value="45" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+          <label class="flex items-center gap-1.5 py-2 font-semibold text-slate-700 cursor-pointer"><input id="acq-m-ssl" type="checkbox" checked class="rounded"> SSL 加密</label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><label class="block font-semibold text-slate-700 mb-1">发件人显示名</label><input id="acq-m-from" placeholder="Lydia | ANJIA GROUP" class="w-full rounded-xl border border-slate-300 px-3 py-2"></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">Reply-To (可选)</label><input id="acq-m-reply" placeholder="留空默认发信账号" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono"></div>
+        </div>
+      </div>
+
       <div class="border-t border-slate-100 pt-3 text-xs">
         <div class="font-semibold text-slate-700 mb-1">启用市场</div>
         <div id="acq-s-markets" class="flex flex-wrap gap-3"></div>
@@ -594,6 +634,117 @@
     </div>
   </div>
 
+
+  <!-- 极速连发控制台弹窗 (#blitz-modal) -->
+  <div id="blitz-modal" onclick="if(event.target===this) closeBlitzModal()" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full p-5 max-h-[92vh] flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <h3 class="text-base font-bold text-slate-900">极速连发控制台</h3>
+          <span id="bz-progress" class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold rb-mono">0 / 0</span>
+          <span id="bz-mail-mode" class="text-[11px] text-slate-500 rb-mono"></span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="hidden md:inline text-[11px] text-slate-400 rb-mono">S 发邮件 · W WhatsApp · D 标已发 · R 已回复 · ←/→ 切换</span>
+          <button onclick="closeBlitzModal()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 text-sm font-bold">✕</button>
+        </div>
+      </div>
+      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden shrink-0">
+        <div id="bz-bar" class="bg-[#8f5f24] h-1.5 rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+
+      <div id="bz-empty" class="hidden py-14 text-center text-sm text-slate-500">当前待发队列已清空，可运行新一轮自动获客或扫描邮箱回盘。</div>
+
+      <div id="bz-body-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-y-auto flex-1 pr-1">
+        <div class="lg:col-span-5 space-y-3 flex flex-col justify-between bg-slate-50/70 border border-slate-200 rounded-xl p-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="bz-badge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-700 rb-mono">S · 0</span>
+              <span id="bz-step-pill" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">首封</span>
+            </div>
+            <div>
+              <div id="bz-company" class="text-base font-extrabold text-slate-900 leading-snug">--</div>
+              <div id="bz-meta" class="text-xs text-slate-500 mt-0.5 rb-mono">--</div>
+              <a id="bz-website" href="#" target="_blank" rel="noopener" class="inline-block text-xs text-blue-600 hover:underline mt-1 rb-mono truncate max-w-full"></a>
+            </div>
+            <div id="bz-reason" class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-2.5 leading-relaxed"></div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-600">WhatsApp 破冰 <span id="bz-wa-num" class="rb-mono text-emerald-700"></span></label>
+              </div>
+              <textarea id="bz-wa-text" rows="3" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs leading-relaxed bg-white"></textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+            <button onclick="blitzOpenWa()" class="rb-magnet px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WhatsApp (W)</button>
+            <button onclick="blitzAction('sent')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">✓ 已发 (D)</button>
+            <button onclick="blitzAction('replied')" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">↩ 已回复 (R)</button>
+            <button onclick="blitzAction('reject')" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-red-50 hover:text-red-700 text-slate-600 text-xs font-semibold">✕ 归 D 类 (X)</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3 flex flex-col">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">收件邮箱</label><input id="bz-to" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">邮件标题</label><input id="bz-subject" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></div>
+          </div>
+          <textarea id="bz-body" rows="12" class="w-full flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-xs leading-relaxed"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex gap-2">
+              <button onclick="blitzStep(-1)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">← 上一位</button>
+              <button onclick="blitzStep(1)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">跳过 →</button>
+            </div>
+            <button onclick="blitzSendAndNext()" id="bz-send-btn" class="rb-magnet px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">发邮件 + 下一位 (S)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 邮箱回盘扫描 & AI 汇总弹窗 (#inbox-modal) -->
+  <div id="inbox-modal" onclick="if(event.target===this) closeInboxModal()" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full p-5 max-h-[90vh] flex flex-col gap-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-base font-bold text-slate-900">邮箱回盘扫描 &amp; 退信拦截</h3>
+          <span id="ib-stats" class="text-xs text-slate-500 rb-mono"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="inboxAiSummary()" id="ib-ai-btn" class="rb-magnet px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">AI 一键汇总回盘</button>
+          <button onclick="mailScanInbox(true)" id="ib-rescan-btn" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">重新扫描</button>
+          <button onclick="closeInboxModal()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 text-sm font-bold">✕</button>
+        </div>
+      </div>
+      <div id="ib-body" class="overflow-y-auto flex-1 space-y-4 pr-1">
+        <pre id="ib-ai-summary" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed"></pre>
+        <div>
+          <div class="text-xs font-bold text-emerald-800 mb-2">匹配到的买家回盘（已自动升 A 类并暂停后续冷开发信）</div>
+          <div id="ib-replies" class="space-y-2 text-xs"></div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-red-700 mb-2">自动拦截的退信</div>
+          <div id="ib-bounces" class="space-y-1.5 text-xs"></div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-slate-700 mb-2">近 7 天收件箱最近邮件</div>
+          <div id="ib-recent" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局 ⌘K 速搜与指令面板 (#cmd-modal) -->
+  <div id="cmd-modal" onclick="if(event.target===this) closeCmdModal()" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-start justify-center pt-[12vh] p-4">
+    <div class="apple-sheet bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-slate-100">
+        <span class="text-xs font-bold text-slate-400 rb-mono">⌘K</span>
+        <input id="cmd-input" oninput="renderCmdList()" onkeydown="cmdKeydown(event)" placeholder="搜索客户名 / 域名 / 模块 / 一键动作（极速连发、扫描回盘、导出报价…）" class="flex-1 text-sm bg-transparent focus:outline-none text-slate-900 placeholder:text-slate-400" />
+        <button onclick="closeCmdModal()" class="text-[11px] text-slate-400 hover:text-slate-700 rb-mono">ESC</button>
+      </div>
+      <div id="cmd-list" class="max-h-[55vh] overflow-y-auto divide-y divide-slate-100 p-2"></div>
+    </div>
+  </div>
 
   <!-- Apple macOS 侧边栏 + 悬浮液态玻璃顶栏工作台主框架 -->
   <div id="app-shell" class="min-h-screen flex">
@@ -696,6 +847,10 @@
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openCmdModal()" id="cmd-trigger-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-white/80 hover:bg-white text-slate-600 transition-colors cursor-pointer" title="快速搜索客户与直达功能 (⌘K)">
+              <span>快速跳转</span>
+              <kbd class="rb-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">⌘K</kbd>
+            </button>
             <button onclick="updOpenModal()" id="upd-status-pill" class="rb-magnet inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100" title="从 GitHub 检查并热更新（不覆盖本地密钥与客户数据）">
               <span id="upd-status-dot" class="rb-status-dot bg-stone-400"></span>
               <span id="upd-status-text" class="rb-mono">v1.4.0</span>
@@ -725,9 +880,35 @@
           <h2 class="text-lg font-extrabold tracking-tight mt-1.5 text-[#2f2820]">全链路客户开发工作流</h2>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="openBlitzModal()" class="rb-magnet px-4 py-2.5 rounded-xl bg-[#FF4301] hover:bg-[#e03b00] text-white text-xs font-bold shadow-xs transition-colors">极速连发模式</button>
+          <button onclick="mailScanInbox()" class="px-3.5 py-2.5 rounded-xl bg-[#fffdf8] hover:bg-[#f4eee1] border border-[#d8c8aa] text-[#43372b] text-xs font-semibold transition-colors">扫描邮箱回盘</button>
           <button onclick="wfMorningRoutine()" class="rb-magnet px-4 py-2.5 rounded-xl bg-[#9c6e32] hover:bg-[#845b26] text-white text-xs font-bold shadow-xs transition-colors">早晨一键启动</button>
           <button onclick="wfEveningRoutine()" class="rb-magnet px-4 py-2.5 rounded-xl bg-[#4c7c59] hover:bg-[#3d6648] text-white text-xs font-bold shadow-xs transition-colors">下班一键收尾</button>
           <button onclick="wfRefresh()" class="px-3 py-2.5 rounded-xl bg-[#fffdf8] hover:bg-[#f4eee1] border border-[#d8c8aa] text-[#43372b] text-xs font-semibold transition-colors">刷新</button>
+        </div>
+      </div>
+
+      <!-- 成交加速仪表盘 (Revenue & Velocity KPIs) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div onclick="openBlitzModal()" class="rb-glare cursor-pointer bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-amber-400">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>待触达金矿池</span>
+            <span class="text-[10px] rb-mono text-[#FF4301] font-bold">CLICK TO BLITZ ↗</span>
+          </div>
+          <div id="wf-kpi-ready" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5 rb-mono rb-kpi-num">0 · WA 0</div>
+        </div>
+        <div class="rb-glare bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-slate-500">今日触达进度</div>
+          <div id="wf-kpi-sent-today" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5 rb-mono rb-kpi-num">0 / 35</div>
+          <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden"><div id="wf-kpi-sent-bar" class="bg-[#8f5f24] h-1.5 rounded-full transition-all duration-300" style="width:0%"></div></div>
+        </div>
+        <div onclick="switchTab('acq')" class="rb-glare cursor-pointer bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-emerald-800">已回复热单 (A类)</div>
+          <div id="wf-kpi-hot" class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1.5 rb-mono rb-kpi-num">0</div>
+        </div>
+        <div onclick="switchTab('dualquote')" class="rb-glare cursor-pointer bg-blue-50/70 rounded-2xl border border-blue-200 p-4 shadow-xs">
+          <div class="text-xs font-semibold text-blue-800">当前报价 / 毛利额</div>
+          <div id="wf-kpi-margin" class="text-lg sm:text-xl font-extrabold text-blue-900 mt-1.5 rb-mono rb-kpi-num">$0 / ¥0</div>
         </div>
       </div>
 
@@ -1338,9 +1519,21 @@
             <option value="10">本次背调 10 条</option><option value="25">25 条</option><option value="40" selected>40 条</option><option value="80">80 条</option>
           </select>
           <button onclick="acqRun()" id="acq-run-btn" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50">立即运行获客</button>
+          <button onclick="openBlitzModal()" class="rb-magnet px-3.5 py-2 rounded-xl bg-[#FF4301] hover:bg-[#e03b00] text-white text-xs font-semibold">极速连发</button>
+          <button onclick="mailStartBatch()" id="acq-batch-btn" class="rb-magnet px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">批量安全直发</button>
+          <button onclick="mailScanInbox()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">扫描回盘</button>
           <button onclick="acqOpenReport()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">今日待发清单</button>
           <button onclick="acqToggleSettings(true)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">引擎设置</button>
         </div>
+      </div>
+
+      <!-- 批量安全直发实时进度条 -->
+      <div id="acq-batch-bar" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-emerald-950">批量安全直发进度：<span id="acq-batch-progress" class="rb-mono">0 / 0</span></div>
+          <button onclick="mailStopBatch()" class="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">停止发送</button>
+        </div>
+        <div id="acq-batch-log" class="text-[11px] text-emerald-900 rb-mono whitespace-pre-wrap max-h-24 overflow-y-auto"></div>
       </div>
 
       <!-- 离线提示 -->
@@ -1603,6 +1796,7 @@
 
         <div class="flex flex-wrap gap-2">
           <button onclick="analyzeRfq()" id="btn-ai-rfq" class="rb-magnet px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">启动 AI 询盘拆解</button>
+          <button onclick="rfqExtractToQuote()" id="btn-rfq-extract" class="rb-magnet px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">提取规格 → 自动填报价表</button>
           <button onclick="copyElText('rfq-output')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">复制分析与回复</button>
         </div>
 
@@ -3207,7 +3401,7 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
         const cfg = getAiConfig();
         if (!cfg.apiKey) { showToast('请先点击右上角填入 Gemini API Key', true); toggleAiModal(true); return; }
         const btn = document.getElementById('btn-ai-email');
-        btn.disabled = true; out.textContent = "⏳ 正在调用 Gemini AI 深度分析客户背景并生成千人千面开发信...";
+        btn.disabled = true; out.textContent = "正在调用 Gemini AI 深度分析客户背景并生成千人千面开发信...";
         const prompt = `你是安加集团（ANJIA GROUP / www.aj.market）资深外贸专家。安加1996年建厂，72000㎡自有工厂，TÜV莱茵验厂、ISO9001/14001/CE/RoHS认证，支持最多10 SKU混装一柜、OEM包装与CAD支持。
 客户信息：市场=${angles[market]}，角色=${role}，客户=${client}，拟推产品=${product}，官网/背景=${bg || '按该市场典型痛点切入'}。
 请输出：1.中文背调切入逻辑；2.100词以内高回复英文开发信（含2个标题，严禁We are a leading manufacturer套话）；3.WhatsApp破冰首句；4.第3天追问规格话术。`;
@@ -3233,6 +3427,75 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
         ? `I noticed your company's focus on ${cleanBg.slice(0, 72).replace(/[.,;:\s]+$/, '')}${countryTag ? ' in ' + countryTag : ''}.`
         : `I noticed your active distribution in the ${countryTag ? countryTag + ' ' : 'local '}building materials and fencing sector.`;
       out.textContent = `【背调切入逻辑】${angles[market]}\n\n==== 1. 定制英文开发信 (100词内) ====\nSubject A: Mixed-container ${product} supply for ${client}\nSubject B: ${product} factory support (TÜV Audited)\n\nHi ${client},\n\n${hook}\n\nAt ANJIA GROUP (est. 1996, www.aj.market, ISO9001 & TÜV audited), we manufacture ${product} directly from our 72,000㎡ factory. For partners like you, we ${roleText}.\n\nWhich specifications do you import most frequently? I'd be glad to share our 2026 catalog and reference FOB prices.\n\nBest regards,\n[Your Name] | ANJIA GROUP\n\n==== 2. WhatsApp 破冰首句 ====\nHi ${client}, this is [Your Name] from ANJIA GROUP (TÜV-audited wire mesh & fence factory in China). Noticed your business in ${product} — we support 10-SKU mixed containers & OEM packing. May I send our 2026 spec sheet?\n\n==== 3. 第 3 天追问规格话术 ====\nHi ${client}, following up briefly — could you share your usual wire diameter, mesh opening, roll/panel size, quantity, and destination port? I'll prepare an exact container-loading FOB quote for you.`;
+    }
+
+    async function rfqExtractToQuote() {
+      const rfq = document.getElementById('rfq-input').value.trim();
+      if (!rfq) { showToast('请先在左侧粘贴客户询盘内容', true); return; }
+      const btn = document.getElementById('btn-rfq-extract');
+      const cfg = getAiConfig();
+      let items = [];
+      let buyerName = (document.getElementById('em-client').value || '').trim();
+      const deal = typeof wfGetDeal === 'function' ? wfGetDeal() : {};
+      if (!buyerName && deal.company) buyerName = deal.company;
+
+      if (cfg.apiKey) {
+        if (btn) { btn.disabled = true; btn.textContent = '解析规格中…'; }
+        try {
+          const prompt = `你是安加丝网集团资深核价工程师。请从下面客户询盘中提取所有可报价的产品行，将英制/BWG 规格换算或保留说明，估算单件参考重量(kg)和单件估算参考成本(RMB，若无法估算给 95)，输出纯 JSON：
+{"buyer":"","items":[{"item":"Product Name","spec":"详细公英制规格","unit":"ROLLS|COILS|PCS","weight":15,"moq":100,"cost":95,"margin":15}]}
+询盘原文：
+${rfq}`;
+          let raw = (await callGemini(prompt)).trim().replace(/^```(?:json)?|```$/gi, '').trim();
+          const parsed = JSON.parse(raw);
+          if (parsed.buyer && !buyerName) buyerName = parsed.buyer;
+          if (Array.isArray(parsed.items)) items = parsed.items;
+        } catch (e) {
+          showToast('AI 解析降级为本地规则提取：' + e.message, true);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '提取规格 → 自动填报价表'; }
+        }
+      }
+
+      if (!items.length) {
+        const lines = rfq.split(/\n|;/).map(s => s.trim()).filter(s => s.length > 4 && !/^(hi|hello|dear|regards|thanks|thank you|best)/i.test(s));
+        lines.slice(0, 8).forEach(line => {
+          const qm = line.match(/(\d[\d,]*)\s*(rolls?|coils?|pcs?|pieces?|sets?|panels?|tons?|sheets?)/i);
+          const moq = qm ? parseInt(qm[1].replace(/,/g, ''), 10) : 100;
+          const unit = qm ? qm[2].toUpperCase().replace(/S$/, '') + 'S' : 'ROLLS';
+          const low = line.toLowerCase();
+          let item = 'Wire Mesh Product';
+          if (low.includes('gabion')) item = 'Gabion Box';
+          else if (low.includes('razor') || low.includes('concertina')) item = 'Concertina Razor Wire';
+          else if (low.includes('welded')) item = 'Welded Wire Mesh';
+          else if (low.includes('hex') || low.includes('chicken')) item = 'Hexagonal Wire Netting';
+          else if (low.includes('barbed')) item = 'Barbed Wire';
+          else if (low.includes('358') || low.includes('fence')) item = 'Security Fence Panel';
+          else if (low.includes('wire')) item = 'Galvanized Steel Wire';
+          items.push({ item, spec: line.slice(0, 120), unit, weight: 15, moq: moq || 100, cost: 95, margin: 15 });
+        });
+      }
+
+      if (!items.length) {
+        showToast('未能识别出具体产品数量或规格行，请补充询盘细节', true);
+        return;
+      }
+
+      dualQuoteItems = items.map(it => ({
+        item: String(it.item || 'Wire Mesh Product'),
+        spec: String(it.spec || ''),
+        unit: String(it.unit || 'ROLLS').toUpperCase(),
+        weight: Number(it.weight) || 15,
+        moq: Number(it.moq) || 100,
+        cost: Number(it.cost) || 95,
+        margin: Number(it.margin) || 15
+      }));
+      if (buyerName) document.getElementById('dq-to').value = buyerName;
+      if (deal.email) document.getElementById('dq-email').value = deal.email;
+      renderDualQuoteTable();
+      switchTab('dualquote');
+      rbClickSpark(document.getElementById('btn-rfq-extract'));
+      showToast(`已自动提取 ${dualQuoteItems.length} 行规格填入双版报价表`);
     }
 
     async function analyzeRfq() {
@@ -3504,6 +3767,9 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       return data;
     }
 
+    let acqMailPresets = {}, acqMailConfigured = false, acqSentToday = 0, acqDailyLimit = 35, acqBatchTimer = null;
+    let lastInboxData = null;
+
     function acqSetConn(ok, st) {
       acqOnline = ok;
       const dot = document.getElementById('acq-conn-dot');
@@ -3512,14 +3778,19 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       document.getElementById('acq-offline').classList.toggle('hidden', ok);
       document.getElementById('acq-run-btn').disabled = !ok || (st && st.running);
       if (!ok) { txt.textContent = '离线（未启动本地引擎）'; return; }
+      acqMailConfigured = !!(st.mail_configured || (st.keys && st.keys.mail));
+      acqSentToday = Number(st.sent_today || 0);
+      acqDailyLimit = Number(st.daily_limit || 35);
       const keys = [];
       keys.push(st.keys.search ? '搜索API ✓' : '搜索API 未配置');
       keys.push(st.keys.gemini ? 'Gemini ✓' : 'Gemini 未配置');
+      keys.push(acqMailConfigured ? `邮箱直发 ✓ (${acqSentToday}/${acqDailyLimit})` : '邮箱直发未配置');
       txt.textContent = (st.running ? '正在运行…' : '已连接') + ' · ' + keys.join(' · ');
       document.getElementById('acq-last-run').textContent = st.last_run ? `上次运行：${st.last_run}` : '尚未运行';
       const badge = document.getElementById('acq-nav-badge');
       const n = (st.queue.followups || 0) + (st.queue.fresh || 0);
       if (badge) { badge.textContent = n; badge.classList.toggle('hidden', !n); }
+      if (st.batch_running && !acqBatchTimer) mailPollBatch();
       if (typeof wfRefresh === 'function') wfRefresh();
     }
 
@@ -3740,6 +4011,27 @@ Ferragens Brasil Distribuidora, Brazil, 3 warehouses hardware distributor import
       } catch (e) { showToast('保存失败：' + e.message, true); }
     }
     async function acqDraftMarkSent() { await acqDraftSave(true); acqCloseDraft(); acqAction(acqDraftCtx.id, 'sent', { step: acqDraftCtx.step }); }
+    async function acqDraftSmtpSend() {
+      if (!acqOnline) { showToast('请先启动本地引擎', true); return; }
+      const to = document.getElementById('acq-dm-to').value.trim();
+      const subject = document.getElementById('acq-dm-subject').value.trim();
+      const body = document.getElementById('acq-dm-body').value;
+      const btn = document.getElementById('acq-dm-smtp-btn');
+      if (!to) { showToast('请填写收件邮箱', true); return; }
+      if (btn) { btn.disabled = true; btn.textContent = '发送中…'; }
+      try {
+        await acqApi('/api/mail/send', { id: acqDraftCtx.id, step: acqDraftCtx.step, to, subject, body });
+        rbClickSpark(btn);
+        acqCloseDraft();
+        showToast(`已通过企业邮箱直发至 ${to}，并自动排期下一步`);
+        await acqRefresh(true);
+      } catch (e) {
+        showToast('直发失败：' + e.message, true);
+        if (String(e.message).includes('尚未完整配置')) acqToggleSettings(true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'SMTP 直接发送'; }
+      }
+    }
     function acqQuickMail(id, step) {
       const ld = acqLead(id); const d = (ld.drafts || {})[step] || {};
       window.location.href = acqMailto((ld.emails || [])[0] || '', d.subject || '', d.body || '');
@@ -3817,8 +4109,41 @@ ${document.getElementById('acq-dm-body').value}`;
         document.getElementById('acq-s-wa').value = c.company.whatsapp || '';
         document.getElementById('acq-s-markets').innerHTML = Object.entries(c.markets).map(([k, v]) => `<label class="flex items-center gap-1"><input type="checkbox" class="acq-s-mk rounded" value="${k}" ${v.enabled ? 'checked' : ''}> ${escHtml(v.label || k)}</label>`).join('');
         document.getElementById('acq-s-queries').value = c.queries.map(q => [q.q, q.gl || '', q.hl || '', q.market || ''].join(' | ')).join('\n');
+        const mCfg = c.mail || {};
+        try { const ms = await acqApi('/api/mail/status'); acqMailPresets = ms.presets || {}; } catch (e) {}
+        document.getElementById('acq-m-preset').value = mCfg.provider || 'custom';
+        document.getElementById('acq-m-user').value = mCfg.username || '';
+        document.getElementById('acq-m-pwd').value = '';
+        document.getElementById('acq-m-pwd-st').textContent = mCfg.password_set ? `✓ ${mCfg.password}` : '';
+        document.getElementById('acq-m-host').value = mCfg.smtp_host || '';
+        document.getElementById('acq-m-port').value = mCfg.smtp_port || 465;
+        document.getElementById('acq-m-imap-host').value = mCfg.imap_host || '';
+        document.getElementById('acq-m-imap-port').value = mCfg.imap_port || 993;
+        document.getElementById('acq-m-ssl').checked = mCfg.smtp_ssl !== false;
+        document.getElementById('acq-m-limit').value = mCfg.daily_limit || 35;
+        document.getElementById('acq-m-min').value = mCfg.min_delay_sec || 20;
+        document.getElementById('acq-m-max').value = mCfg.max_delay_sec || 45;
+        document.getElementById('acq-m-from').value = mCfg.from_name || 'Lydia | ANJIA GROUP';
+        document.getElementById('acq-m-reply').value = mCfg.reply_to || '';
         m.classList.remove('hidden');
       } catch (e) { showToast('读取配置失败：' + e.message, true); }
+    }
+    function mailApplyPreset(key) {
+      const defaults = {
+        qq_exmail: { smtp_host: 'smtp.exmail.qq.com', smtp_port: 465, smtp_ssl: true, imap_host: 'imap.exmail.qq.com', imap_port: 993 },
+        aliyun: { smtp_host: 'smtp.mxhichina.com', smtp_port: 465, smtp_ssl: true, imap_host: 'imap.mxhichina.com', imap_port: 993 },
+        netease: { smtp_host: 'smtp.qiye.163.com', smtp_port: 465, smtp_ssl: true, imap_host: 'imap.qiye.163.com', imap_port: 993 },
+        gmail: { smtp_host: 'smtp.gmail.com', smtp_port: 465, smtp_ssl: true, imap_host: 'imap.gmail.com', imap_port: 993 },
+        outlook: { smtp_host: 'smtp.office365.com', smtp_port: 587, smtp_ssl: false, imap_host: 'outlook.office365.com', imap_port: 993 },
+        qq: { smtp_host: 'smtp.qq.com', smtp_port: 465, smtp_ssl: true, imap_host: 'imap.qq.com', imap_port: 993 }
+      };
+      const p = (acqMailPresets && acqMailPresets[key]) || defaults[key];
+      if (!p) return;
+      document.getElementById('acq-m-host').value = p.smtp_host || '';
+      document.getElementById('acq-m-port').value = p.smtp_port || 465;
+      document.getElementById('acq-m-imap-host').value = p.imap_host || '';
+      document.getElementById('acq-m-imap-port').value = p.imap_port || 993;
+      document.getElementById('acq-m-ssl').checked = p.smtp_ssl !== false;
     }
     function acqUseWorkbenchKey() {
       const k = getAiConfig().apiKey;
@@ -3826,25 +4151,184 @@ ${document.getElementById('acq-dm-body').value}`;
       document.getElementById('acq-s-gem').value = k; document.getElementById('acq-s-model').value = getAiConfig().model;
       showToast('已填入工作台 Gemini Key，点保存生效');
     }
-    async function acqSaveSettings() {
+    async function acqSaveSettings(silent = false) {
       const api = { search_provider: document.getElementById('acq-s-provider').value, google_cse_cx: document.getElementById('acq-s-cx').value.trim(), gemini_model: document.getElementById('acq-s-model').value.trim() || 'gemini-3.8-flash' };
       const s = document.getElementById('acq-s-serper').value.trim(), c = document.getElementById('acq-s-cse').value.trim(), g = document.getElementById('acq-s-gem').value.trim();
       if (s) api.serper_key = s; if (c) api.google_cse_key = c; if (g) api.gemini_key = g;
       const markets = {}; document.querySelectorAll('.acq-s-mk').forEach(cb => markets[cb.value] = { ...(acqCfg.markets[cb.value] || {}), enabled: cb.checked });
       const queries = document.getElementById('acq-s-queries').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p[0]).map(p => ({ q: p[0], gl: p[1] || '', hl: p[2] || '', market: p[3] || 'sea' }));
       const num = id => parseInt(document.getElementById(id).value) || undefined;
+      const sslOn = document.getElementById('acq-m-ssl').checked;
+      const mail = {
+        provider: document.getElementById('acq-m-preset').value || 'custom',
+        smtp_host: document.getElementById('acq-m-host').value.trim(),
+        smtp_port: num('acq-m-port') || 465,
+        smtp_ssl: sslOn,
+        imap_host: document.getElementById('acq-m-imap-host').value.trim(),
+        imap_port: num('acq-m-imap-port') || 993,
+        imap_ssl: true,
+        username: document.getElementById('acq-m-user').value.trim(),
+        from_name: document.getElementById('acq-m-from').value.trim(),
+        reply_to: document.getElementById('acq-m-reply').value.trim(),
+        daily_limit: num('acq-m-limit') || 35,
+        min_delay_sec: num('acq-m-min') || 20,
+        max_delay_sec: num('acq-m-max') || 45
+      };
+      const mpwd = document.getElementById('acq-m-pwd').value;
+      if (mpwd) mail.password = mpwd;
       try {
         acqCfg = await acqApi('/api/config', {
-          api, markets, queries,
+          api, markets, queries, mail,
           limits: { queries_per_run: num('acq-s-qpr'), max_new_leads_per_run: num('acq-s-maxnew'), daily_send_cap: num('acq-s-cap'), min_score_to_draft: num('acq-s-minscore') },
           company: { sender_name: document.getElementById('acq-s-sender').value.trim(), sender_email: document.getElementById('acq-s-email').value.trim(), whatsapp: document.getElementById('acq-s-wa').value.replace(/\D/g, '') }
         });
-        acqToggleSettings(false); showToast('引擎设置已保存'); acqRefresh(true);
-      } catch (e) { showToast('保存失败：' + e.message, true); }
+        if (!silent) { acqToggleSettings(false); showToast('引擎设置已保存'); acqRefresh(true); }
+        return true;
+      } catch (e) { showToast('保存失败：' + e.message, true); return false; }
+    }
+    async function mailTestSmtp() {
+      const ok = await acqSaveSettings(true);
+      if (!ok) return;
+      const btn = document.getElementById('acq-m-test-btn');
+      if (btn) { btn.disabled = true; btn.textContent = '测试中…'; }
+      try {
+        const res = await acqApi('/api/mail/test', {});
+        rbClickSpark(btn);
+        showToast(`SMTP 验证成功，测试邮件已发至 ${res.to}`);
+        acqRefresh(true);
+      } catch (e) {
+        showToast('测试发信失败：' + e.message, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '测试发信'; }
+      }
     }
     async function acqClearKeys() {
-      if (!confirm('清除引擎中保存的全部 API Key？')) return;
-      try { await acqApi('/api/config', { clear_keys: ['serper_key', 'gemini_key', 'google_cse_key'] }); showToast('已清除'); acqToggleSettings(false); acqRefresh(true); } catch (e) { showToast(e.message, true); }
+      if (!confirm('清除引擎中保存的全部 API Key 和邮箱授权码？')) return;
+      try { await acqApi('/api/config', { clear_keys: ['serper_key', 'gemini_key', 'google_cse_key', 'mail_password'] }); showToast('已清除'); acqToggleSettings(false); acqRefresh(true); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function mailStartBatch() {
+      if (!acqOnline) { showToast('请先启动本地引擎', true); return; }
+      if (!acqMailConfigured) {
+        showToast('请先在「引擎设置」配置企业邮箱 SMTP 账号与授权码，或先使用「极速连发」', true);
+        acqToggleSettings(true);
+        return;
+      }
+      const items = [
+        ...acqQueue.followups.filter(l => (l.emails || []).length).map(l => ({ id: l.id, step: l.step, company: l.company || l.domain, to: l.emails[0] })),
+        ...acqQueue.fresh.filter(l => (l.emails || []).length).map(l => ({ id: l.id, step: 'd0', company: l.company || l.domain, to: l.emails[0] }))
+      ];
+      if (!items.length) { showToast('今日队列暂无含有效邮箱的待发客户', true); return; }
+      try {
+        const res = await acqApi('/api/mail/batch/start', { items });
+        rbClickSpark(document.getElementById('acq-batch-btn'));
+        document.getElementById('acq-batch-bar').classList.remove('hidden');
+        renderBatchProgress(res.batch);
+        mailPollBatch();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+    function renderBatchProgress(b) {
+      if (!b) return;
+      document.getElementById('acq-batch-progress').textContent = `${b.done} / ${b.total}（成功 ${b.sent} · 失败 ${b.failed}${b.current ? ' · 正在发送 ' + b.current : ''}）`;
+      document.getElementById('acq-batch-log').textContent = (b.logs || []).join('\n');
+    }
+    function mailPollBatch() {
+      clearTimeout(acqBatchTimer);
+      const tick = async () => {
+        try {
+          const st = await acqApi('/api/mail/status');
+          const b = st.batch || {};
+          document.getElementById('acq-batch-bar').classList.remove('hidden');
+          renderBatchProgress(b);
+          if (b.running) {
+            acqBatchTimer = setTimeout(tick, 1800);
+          } else {
+            acqBatchTimer = null;
+            await acqRefresh(true);
+            showToast(`批量发送完成：成功 ${b.sent || 0} 封`);
+          }
+        } catch (e) { acqBatchTimer = null; }
+      };
+      tick();
+    }
+    async function mailStopBatch() {
+      try {
+        const res = await acqApi('/api/mail/batch/stop', {});
+        renderBatchProgress(res);
+        showToast('已请求停止批量发送');
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function mailScanInbox(reopen = false) {
+      if (!acqOnline) { showToast('请先启动本地引擎', true); return; }
+      showToast('正在连接收件箱扫描近 7 天回盘与退信…');
+      try {
+        const res = await acqApi('/api/mail/scan', { days: 7, limit: 60 });
+        lastInboxData = res;
+        renderInboxModal(res);
+        document.getElementById('inbox-modal').classList.remove('hidden');
+        if ((res.matched_replies || []).length || (res.bounces || []).length) {
+          await acqRefresh(true);
+        }
+        showToast(`扫描 ${res.scanned} 封邮件：匹配回盘 ${(res.matched_replies || []).length} 封 · 退信 ${(res.bounces || []).length} 封`);
+      } catch (e) {
+        showToast('扫描收件箱失败：' + e.message, true);
+        if (!reopen && String(e.message).includes('尚未完整配置')) acqToggleSettings(true);
+      }
+    }
+    function closeInboxModal() { document.getElementById('inbox-modal').classList.add('hidden'); }
+    function renderInboxModal(res) {
+      document.getElementById('ib-stats').textContent = `已扫 ${res.scanned || 0} 封 · 回盘 ${(res.matched_replies || []).length} · 退信 ${(res.bounces || []).length}`;
+      const rEl = document.getElementById('ib-replies');
+      const bEl = document.getElementById('ib-bounces');
+      const recEl = document.getElementById('ib-recent');
+      document.getElementById('ib-ai-summary').classList.add('hidden');
+
+      rEl.innerHTML = (res.matched_replies || []).length ? res.matched_replies.map(r => `
+        <div class="border border-emerald-200 bg-emerald-50/70 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-emerald-950 truncate">${escHtml(r.company)} <span class="font-normal text-emerald-700">· ${escHtml(r.country)} · ${escHtml(r.from)}</span></div>
+            <div class="text-slate-700 font-semibold truncate mt-0.5">${escHtml(r.subject)}</div>
+            <div class="text-slate-500 text-[11px] line-clamp-2 mt-0.5">${escHtml(r.snippet)}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="closeInboxModal();wfSendAcqToRfq('${escHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">拆询盘</button>
+            <button onclick="closeInboxModal();wfSendAcqToQuote('${escHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">去报价</button>
+          </div>
+        </div>`).join('') : '<div class="text-slate-400 p-3 bg-slate-50 rounded-xl">近 7 天暂无匹配线索库的客户回盘</div>';
+
+      bEl.innerHTML = (res.bounces || []).length ? res.bounces.map(b => `
+        <div class="border border-red-200 bg-red-50/70 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span class="font-semibold text-red-900">${escHtml(b.company)}</span>
+          <span class="rb-mono text-red-700">${escHtml(b.bounced_email)}</span>
+        </div>`).join('') : '<div class="text-slate-400 p-2">无退信通知</div>';
+
+      recEl.innerHTML = (res.recent_messages || []).map(m => `
+        <div class="border border-slate-200 rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-900 truncate">${escHtml(m.subject)}</span>
+            <span class="text-[11px] text-slate-400 rb-mono shrink-0">${escHtml(m.from)}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">${escHtml(m.snippet)}</div>
+        </div>`).join('') || '<div class="text-slate-400 p-2">暂无邮件记录</div>';
+    }
+    async function inboxAiSummary() {
+      if (!lastInboxData) return;
+      const cfg = getAiConfig();
+      if (!cfg.apiKey) { showToast('请先在右上角填入 Gemini API Key', true); toggleAiModal(true); return; }
+      const out = document.getElementById('ib-ai-summary');
+      const btn = document.getElementById('ib-ai-btn');
+      btn.disabled = true; out.classList.remove('hidden'); out.textContent = 'AI 正在汇总今日回盘、询盘产品、砍价点与优先回复顺序…';
+      const msgs = [...(lastInboxData.matched_replies || []), ...(lastInboxData.recent_messages || []).slice(0, 10)];
+      try {
+        out.textContent = await callGemini(`你是安加集团外贸总监。请根据以下收件箱邮件摘要，按「1. 最高优先报价客户 / 2. 客户核心诉求或砍价卡点 / 3. 今日回复行动顺序」用中文精炼汇总：\n${JSON.stringify(msgs).slice(0, 9000)}`);
+      } catch (e) {
+        out.textContent = 'AI 汇总失败：' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     // ---------- 获客关键词矩阵 ----------
@@ -4325,9 +4809,25 @@ ${document.getElementById('acq-dm-body').value}`;
       const qualCnt = acqLeads.filter(l => ['S', 'A', 'B'].includes(l.grade)).length;
       const fuCnt = (acqQueue.followups || []).length;
       const freshCnt = (acqQueue.fresh || []).length;
+      const readyLeads = acqLeads.filter(l => !['D', 'E'].includes(l.grade) && l.status === 'drafted' && (l.drafts || {}).d0);
+      const waReady = readyLeads.filter(l => l.whatsapp).length;
       const day7Warn = leadLedger.filter(l => l.grade === 'S' && daysSince(l.date) >= 6).length;
       const day3Warn = leadLedger.filter(l => l.grade === 'S' && daysSince(l.date) >= 2 && daysSince(l.date) < 6).length;
       const repliedList = acqLeads.filter(l => l.status === 'replied' || l.grade === 'A');
+
+      const kReady = document.getElementById('wf-kpi-ready');
+      if (kReady) kReady.textContent = `${readyLeads.length} · WA ${waReady}`;
+      const kSent = document.getElementById('wf-kpi-sent-today');
+      if (kSent) kSent.textContent = `${acqSentToday} / ${acqDailyLimit}`;
+      const kBar = document.getElementById('wf-kpi-sent-bar');
+      if (kBar) kBar.style.width = `${Math.min(100, Math.round((acqSentToday / Math.max(1, acqDailyLimit)) * 100))}%`;
+      rbCountUp('wf-kpi-hot', repliedList.length);
+      const kMargin = document.getElementById('wf-kpi-margin');
+      if (kMargin) {
+        let totUsd = 0, totProf = 0;
+        dualQuoteItems.forEach(it => { totUsd += it._amt || 0; totProf += it._rowProfit || 0; });
+        kMargin.textContent = `$${Math.round(totUsd).toLocaleString()} / ¥${Math.round(totProf).toLocaleString()}`;
+      }
 
       const s1 = document.getElementById('wf-s1-metric');
       if (s1) s1.textContent = `线索池 ${acqLeads.length} · 合格 ${qualCnt}`;
@@ -4444,6 +4944,197 @@ ${document.getElementById('acq-dm-body').value}`;
     function initWorkflow() {
       wfLoadDeal();
       wfRefresh();
+    }
+
+    // =========================================================================
+    // 极速连发控制台 (Blitz Mode) & 全局 ⌘K 指令面板
+    // =========================================================================
+    let blitzItems = [];
+    let blitzIdx = 0;
+
+    function openBlitzModal() {
+      const qItems = [...(acqQueue.followups || []), ...(acqQueue.fresh || [])];
+      if (qItems.length) {
+        blitzItems = qItems;
+      } else {
+        blitzItems = acqLeads
+          .filter(l => !['D', 'E'].includes(l.grade) && l.status !== 'replied' && (l.drafts || {}).d0)
+          .map(l => ({ ...l, step: l.next_step || 'd0' }));
+      }
+      blitzIdx = 0;
+      document.getElementById('blitz-modal').classList.remove('hidden');
+      renderBlitz();
+    }
+    function closeBlitzModal() {
+      document.getElementById('blitz-modal').classList.add('hidden');
+    }
+    function renderBlitz() {
+      const empty = document.getElementById('bz-empty');
+      const grid = document.getElementById('bz-body-grid');
+      const modeEl = document.getElementById('bz-mail-mode');
+      if (modeEl) modeEl.textContent = acqMailConfigured ? 'SMTP 企业邮箱直发已就绪' : '本机邮箱客户端模式（可在设置开启 SMTP 直发）';
+
+      if (!blitzItems.length || blitzIdx >= blitzItems.length) {
+        empty.classList.remove('hidden');
+        grid.classList.add('hidden');
+        document.getElementById('bz-progress').textContent = '0 / 0';
+        document.getElementById('bz-bar').style.width = '100%';
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+      if (blitzIdx < 0) blitzIdx = 0;
+
+      const l = blitzItems[blitzIdx];
+      const step = l.step || l.next_step || 'd0';
+      const d = (l.drafts || {})[step] || (l.drafts || {}).d0 || {};
+      const total = blitzItems.length;
+      document.getElementById('bz-progress').textContent = `${blitzIdx + 1} / ${total}`;
+      document.getElementById('bz-bar').style.width = `${Math.round(((blitzIdx + 1) / total) * 100)}%`;
+      document.getElementById('bz-badge').textContent = `${l.grade || 'S'} · ${l.score || 0}分`;
+      document.getElementById('bz-step-pill').textContent = ACQ_STEP_LABEL[step] || step;
+      document.getElementById('bz-company').textContent = l.company || l.domain || '--';
+      document.getElementById('bz-meta').textContent = `${l.country || '?'} · ${ACQ_MARKET_LABEL[l.market] || ''}`;
+      const web = document.getElementById('bz-website');
+      web.textContent = l.domain || l.website || '';
+      web.href = l.website || ('https://' + l.domain);
+      document.getElementById('bz-reason').textContent = l.reason || l.description || '已通过规则初筛，可发送开发信';
+      document.getElementById('bz-wa-num').textContent = l.whatsapp ? '+' + l.whatsapp : '无号码(网页版搜索)';
+      document.getElementById('bz-wa-text').value = l.whatsapp_msg || '';
+      document.getElementById('bz-to').value = (l.emails || [])[0] || '';
+      document.getElementById('bz-subject').value = d.subject || '';
+      document.getElementById('bz-body').value = d.body || '';
+      document.getElementById('bz-send-btn').textContent = acqMailConfigured ? 'SMTP 直发 + 下一位 (S)' : '打开邮箱 + 复制 + 下一位 (S)';
+      if (hasGsap()) {
+        gsap.fromTo(grid, { x: 10, opacity: 0.7 }, { x: 0, opacity: 1, duration: 0.2, ease: 'power2.out', clearProps: 'transform,opacity' });
+      }
+    }
+    function blitzStep(delta) {
+      if (!blitzItems.length) return;
+      blitzIdx = Math.max(0, Math.min(blitzItems.length - 1, blitzIdx + delta));
+      renderBlitz();
+    }
+    function blitzOpenWa() {
+      const l = blitzItems[blitzIdx];
+      if (!l) return;
+      window.open(acqWaUrl(l.whatsapp, document.getElementById('bz-wa-text').value), '_blank');
+    }
+    async function blitzAdvanceAfterRemove() {
+      blitzItems.splice(blitzIdx, 1);
+      if (blitzIdx >= blitzItems.length) blitzIdx = Math.max(0, blitzItems.length - 1);
+      renderBlitz();
+      await acqRefresh(true);
+    }
+    async function blitzSendAndNext() {
+      const l = blitzItems[blitzIdx];
+      if (!l) return;
+      const step = l.step || l.next_step || 'd0';
+      const to = document.getElementById('bz-to').value.trim();
+      const subject = document.getElementById('bz-subject').value.trim();
+      const body = document.getElementById('bz-body').value;
+      const btn = document.getElementById('bz-send-btn');
+
+      if (!to) {
+        showToast('该客户无邮箱，可点 WhatsApp 触达或跳过 →', true);
+        return;
+      }
+      if (acqMailConfigured) {
+        btn.disabled = true; btn.textContent = '发送中…';
+        try {
+          await acqApi('/api/mail/send', { id: l.id, step, to, subject, body });
+          rbClickSpark(btn);
+          showToast(`已直发给 ${l.company || to}`);
+          await blitzAdvanceAfterRemove();
+        } catch (e) {
+          showToast('直发失败：' + e.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      } else {
+        copyRawText(`Subject: ${subject}\n\n${body}`);
+        window.location.href = acqMailto(to, subject, body);
+        showToast('已打开邮箱并复制正文，发送后按 D 标记已发并进下一位');
+      }
+    }
+    async function blitzAction(action) {
+      const l = blitzItems[blitzIdx];
+      if (!l) return;
+      const step = l.step || l.next_step || 'd0';
+      try {
+        await acqApi('/api/lead', { id: l.id, action, step });
+        if (action === 'sent' || action === 'replied') rbClickSpark(window.event);
+        if (action === 'replied') {
+          acqSyncToLedger(l.id, 'A', true);
+          if (typeof wfLoadFromAcq === 'function') wfLoadFromAcq(l.id);
+          closeBlitzModal();
+          switchTab('email');
+          showToast(`已标记 ${l.company || l.domain} 回复并自动载入询盘拆解`);
+          await acqRefresh(true);
+          return;
+        }
+        showToast(action === 'sent' ? '✓ 已标记发送并排期下一步' : '已归入 D 类');
+        await blitzAdvanceAfterRemove();
+      } catch (e) {
+        showToast('操作失败：' + e.message, true);
+      }
+    }
+
+    let cmdSelected = 0, cmdFiltered = [];
+    const CMD_BASE_ITEMS = [
+      { type: '动作', label: '打开极速连发控制台 (Blitz)', sub: '快捷键顺次群发待触达客户邮件与 WhatsApp', fn: () => openBlitzModal() },
+      { type: '动作', label: '批量安全直发队列', sub: '自动防封随机间隔发送今日待发清单', fn: () => mailStartBatch() },
+      { type: '动作', label: '扫描收件箱回盘 & AI 汇总', sub: '自动识别买家回复升 A 类并拦截退信', fn: () => mailScanInbox() },
+      { type: '动作', label: '提取询盘规格 → 自动填报价表', sub: '从询盘一键解析产品行数到双版报价表', fn: () => { switchTab('email'); rfqExtractToQuote(); } },
+      { type: '动作', label: '早晨一键启动（跑获客 + 看队列）', sub: '8 线程并发抓官网评分并刷新今日清单', fn: () => wfMorningRoutine() },
+      { type: '动作', label: '下班一键收尾（入台账 + 出日报）', sub: '同步合格线索并生成 12 项日报', fn: () => wfEveningRoutine() },
+      { type: '动作', label: '导出客户版报价 (.xls)', sub: '纯净无成本直接发给买家', fn: () => exportDualQuoteExcel('client') },
+      { type: '动作', label: '检查 GitHub 在线更新', sub: '安全同步最新版工作台', fn: () => updOpenModal() },
+      ...Object.entries(TAB_META).map(([k, v]) => ({ type: '模块', label: v.title, sub: v.sub, fn: () => switchTab(k) }))
+    ];
+
+    function openCmdModal() {
+      const m = document.getElementById('cmd-modal');
+      m.classList.remove('hidden');
+      const inp = document.getElementById('cmd-input');
+      inp.value = '';
+      cmdSelected = 0;
+      renderCmdList();
+      setTimeout(() => inp.focus(), 20);
+    }
+    function closeCmdModal() { document.getElementById('cmd-modal').classList.add('hidden'); }
+    function renderCmdList() {
+      const q = (document.getElementById('cmd-input').value || '').trim().toLowerCase();
+      const leadItems = acqLeads.filter(l => !['D', 'E'].includes(l.grade)).slice(0, 60).map(l => ({
+        type: `${l.grade || 'S'}·${l.score || 0}`,
+        label: l.company || l.domain,
+        sub: `${l.country || ''} ${(l.emails || [])[0] || ''}`.trim(),
+        fn: () => {
+          if (typeof wfLoadFromAcq === 'function') wfLoadFromAcq(l.id);
+          acqOpenDraft(l.id, l.next_step || 'd0');
+        }
+      }));
+      const all = [...CMD_BASE_ITEMS, ...leadItems];
+      cmdFiltered = q ? all.filter(it => `${it.type} ${it.label} ${it.sub}`.toLowerCase().includes(q)).slice(0, 14) : all.slice(0, 14);
+      if (cmdSelected >= cmdFiltered.length) cmdSelected = 0;
+      document.getElementById('cmd-list').innerHTML = cmdFiltered.map((it, i) => `
+        <button onclick="cmdExec(${i})" class="w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between gap-3 ${i === cmdSelected ? 'bg-amber-50 text-slate-900' : 'hover:bg-slate-50 text-slate-700'}">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${escHtml(it.label)}</div>
+            <div class="text-[11px] text-slate-400 truncate">${escHtml(it.sub)}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold rb-mono shrink-0">${escHtml(it.type)}</span>
+        </button>`).join('') || '<div class="p-4 text-center text-xs text-slate-400">未找到匹配功能或客户</div>';
+    }
+    function cmdExec(i) {
+      const item = cmdFiltered[i];
+      closeCmdModal();
+      if (item && item.fn) item.fn();
+    }
+    function cmdKeydown(e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); cmdSelected = Math.min(cmdFiltered.length - 1, cmdSelected + 1); renderCmdList(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); cmdSelected = Math.max(0, cmdSelected - 1); renderCmdList(); }
+      else if (e.key === 'Enter') { e.preventDefault(); cmdExec(cmdSelected); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeCmdModal(); }
     }
 
     // =========================================================================
@@ -4649,12 +5340,34 @@ ${document.getElementById('acq-dm-body').value}`;
           wsEnter();
           return;
         }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const cm = document.getElementById('cmd-modal');
+          if (cm && !cm.classList.contains('hidden')) closeCmdModal();
+          else openCmdModal();
+          return;
+        }
         if (e.key === 'Escape') {
-          ['ai-modal', 'acq-draft-modal', 'acq-settings-modal', 'upd-modal'].forEach(id => {
+          ['ai-modal', 'acq-draft-modal', 'acq-settings-modal', 'upd-modal', 'blitz-modal', 'inbox-modal', 'cmd-modal'].forEach(id => {
             const el = document.getElementById(id);
             if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
           });
           closeMobileSidebar();
+          return;
+        }
+        const bz = document.getElementById('blitz-modal');
+        if (bz && !bz.classList.contains('hidden')) {
+          const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          const k = e.key.toLowerCase();
+          if (e.key === 'ArrowRight') { e.preventDefault(); blitzStep(1); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); blitzStep(-1); }
+          else if (k === 's') { e.preventDefault(); blitzSendAndNext(); }
+          else if (k === 'w') { e.preventDefault(); blitzOpenWa(); }
+          else if (k === 'd') { e.preventDefault(); blitzAction('sent'); }
+          else if (k === 'r') { e.preventDefault(); blitzAction('replied'); }
+          else if (k === 'x') { e.preventDefault(); blitzAction('reject'); }
+          return;
         }
         if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
           e.preventDefault();
