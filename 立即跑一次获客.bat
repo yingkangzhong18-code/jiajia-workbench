@@ -1,16 +1,39 @@
 @echo off
-chcp 65001 >nul
+setlocal EnableExtensions
+title JIAJIA Auto-Acquire Runner
 cd /d "%~dp0"
-where python >nul 2>nul
-if errorlevel 1 (
-    echo [错误] 未检测到 Python 3，请先安装 Python 3 并勾选 "Add Python to PATH"。
-    pause
-    exit /b 1
+echo Running one auto-acquisition cycle: inbox, search, crawl, score, drafts ...
+
+py -3 --version >nul 2>nul
+if %errorlevel%==0 goto run_py
+
+python --version >nul 2>nul
+if %errorlevel%==0 goto run_python
+
+set "PYEXE="
+for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*" "C:\Python3*") do (
+    if exist "%%~D\python.exe" set "PYEXE=%%~D\python.exe"
 )
-echo 开始执行一轮自动获客（导入 data\inbox -^> 搜索 -^> 抓官网邮箱 -^> 评分 -^> 生成草稿）...
+if defined PYEXE goto run_exe
+
+echo [ERROR] Python 3 not found. Install from https://www.python.org/downloads/ and check "Add Python to PATH".
+pause
+exit /b 1
+
+:run_py
+py -3 engine\acquire.py run
+goto after
+
+:run_python
 python engine\acquire.py run
+goto after
+
+:run_exe
+"%PYEXE%" engine\acquire.py run
+
+:after
 if exist "output\latest.html" (
-    echo 正在打开今日待发清单 output\latest.html ...
+    echo Opening report output\latest.html ...
     start "" "output\latest.html"
 )
 pause
